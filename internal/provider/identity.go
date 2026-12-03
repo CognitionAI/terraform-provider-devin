@@ -257,3 +257,29 @@ func repositoryIndexingIdentitySchema() identityschema.Schema {
 		},
 	}
 }
+
+type securityProfileIdentityModel struct {
+	OrgID     types.String `tfsdk:"org_id"`
+	ProfileID types.String `tfsdk:"profile_id"`
+}
+
+func securityProfileIdentitySchema() identityschema.Schema {
+	return identityschema.Schema{
+		Attributes: map[string]identityschema.Attribute{
+			"org_id":     identityAttribute("Organization ID that owns the security profile."),
+			"profile_id": identityAttribute("Security profile ID."),
+		},
+	}
+}
+
+type enterpriseSecurityProfileIdentityModel struct {
+	ProfileID types.String `tfsdk:"profile_id"`
+}
+
+func enterpriseSecurityProfileIdentitySchema() identityschema.Schema {
+	return identityschema.Schema{
+		Attributes: map[string]identityschema.Attribute{
+			"profile_id": identityAttribute("Enterprise security profile ID."),
+		},
+	}
+}

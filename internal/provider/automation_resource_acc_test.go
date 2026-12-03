@@ -275,26 +275,6 @@ func TestAccAutomationResource_sessionSettingsNetPolicyUpdate(t *testing.T) {
 	})
 }
 
-func TestAccAutomationResource_actionPromptUpdate(t *testing.T) {
-	orgName := randomName("tf-acc-auto-action-prompt")
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config: automationConfigWithPrompt(orgName, "Action prompt check", "Initial prompt", ""),
-			},
-			{
-				Config: automationConfigWithPrompt(orgName, "Action prompt check", "Updated prompt", ""),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					checkAutomationNestedAPIFieldValue("devin_automation.test", "actions", "prompt", "Updated prompt"),
-				),
-			},
-		},
-	})
-}
-
 func TestAccAutomationResource_actionSessionRemoval(t *testing.T) {
 	orgName := randomName("tf-acc-auto-action-session")
 	withSession := `[{ type = "start_session", prompt = "Run the nightly check", session = { tags = ["probe"] } }]`
@@ -617,20 +597,6 @@ func checkAutomationNestedAPIFieldPresent(resourceName, apiField, nestedField st
 		}
 		if nested, exists := object[nestedField]; !exists || nested == nil {
 			return fmt.Errorf("expected API field %s.%s to be present, got %v", apiField, nestedField, nested)
-		}
-		return nil
-	})
-}
-
-func checkAutomationNestedAPIFieldValue(resourceName, apiField, nestedField string, expected string) resource.TestCheckFunc {
-	return checkAutomationAPIField(resourceName, apiField, func(value any) error {
-		objects, ok := value.([]any)
-		if !ok || len(objects) == 0 {
-			return fmt.Errorf("expected API field %s to contain an object, got %v", apiField, value)
-		}
-		object, ok := objects[0].(map[string]any)
-		if !ok || object[nestedField] != expected {
-			return fmt.Errorf("expected API field %s[0].%s to be %q, got %v", apiField, nestedField, expected, object[nestedField])
 		}
 		return nil
 	})

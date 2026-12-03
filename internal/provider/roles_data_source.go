@@ -17,9 +17,10 @@ type rolesDataSource struct {
 }
 
 type roleModel struct {
-	RoleID   types.String `tfsdk:"role_id"`
-	RoleName types.String `tfsdk:"role_name"`
-	RoleType types.String `tfsdk:"role_type"`
+	RoleID    types.String `tfsdk:"role_id"`
+	RoleName  types.String `tfsdk:"role_name"`
+	RoleType  types.String `tfsdk:"role_type"`
+	IsDefault types.Bool   `tfsdk:"is_default"`
 }
 
 type rolesDataSourceModel struct {
@@ -53,6 +54,10 @@ func (d *rolesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 						},
 						"role_type": schema.StringAttribute{
 							Description: "Scope of the role: enterprise or org.",
+							Computed:    true,
+						},
+						"is_default": schema.BoolAttribute{
+							Description: "Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.",
 							Computed:    true,
 						},
 					},
@@ -89,9 +94,10 @@ func (d *rolesDataSource) Read(ctx context.Context, _ datasource.ReadRequest, re
 
 		for _, item := range page.Items {
 			state.Roles = append(state.Roles, roleModel{
-				RoleID:   types.StringValue(item.RoleID),
-				RoleName: types.StringValue(item.RoleName),
-				RoleType: types.StringValue(string(item.RoleType)),
+				RoleID:    types.StringValue(item.RoleID),
+				RoleName:  types.StringValue(item.RoleName),
+				RoleType:  types.StringValue(string(item.RoleType)),
+				IsDefault: types.BoolValue(item.IsDefault != nil && *item.IsDefault),
 			})
 		}
 

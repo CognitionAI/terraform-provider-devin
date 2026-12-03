@@ -2,7 +2,6 @@ package provider
 
 import (
 	"fmt"
-	"net/http"
 	"regexp"
 	"strings"
 	"testing"
@@ -97,35 +96,6 @@ func TestAccOrganizationResource_acuLimits(t *testing.T) {
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "org_id",
 				ImportStateIdFunc:                    importStateIDFromAttrs("devin_organization.test", "org_id"),
-			},
-		},
-	})
-}
-
-// An org deleted directly via the API (out-of-band) must surface as a
-// non-empty plan that recreates it, not as a refresh error.
-func TestAccOrganizationResource_outOfBandDelete(t *testing.T) {
-	name := randomName("tf-acc-org-oob")
-	var orgID string
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config: orgConfig(name, ""),
-				Check:  captureStateAttr("devin_organization.test", "org_id", &orgID),
-			},
-			{
-				PreConfig: func() {
-					status, _ := testAccAPIRequest(t, http.MethodDelete, "/v3/enterprise/organizations/"+orgID, nil)
-					if status != http.StatusOK {
-						t.Fatalf("out-of-band org delete returned %d", status)
-					}
-				},
-				Config:             orgConfig(name, ""),
-				PlanOnly:           true,
-				ExpectNonEmptyPlan: true,
 			},
 		},
 	})

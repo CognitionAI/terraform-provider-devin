@@ -1394,6 +1394,8 @@
               "incident_io_severity",
               "incident_io_status",
               "incident_io_incident_type",
+              "incident_io_alert_source",
+              "incident_io_alert_priority",
               "pagerduty_service",
               "pagerduty_team",
               "pagerduty_priority",
@@ -1807,6 +1809,12 @@
         "additionalProperties": false,
         "description": "Applied to every session this automation spawns (including monitor\nsessions).",
         "properties": {
+          "billing_tag_id": {
+            "description": "Billing tag inherited by sessions started by this automation. On update, omit this member to preserve the stored tag or send null to clear it. Setting, changing, or clearing a billing tag requires the ManageSessionGroups permission.",
+            "nullable": true,
+            "title": "Billing Tag Id",
+            "type": "string"
+          },
           "devin_mode": {
             "description": "null = org default. One of normal, fast, lite, ultra, fusion, or a research preview the organization can use (see schemas.available_devin_modes). Research previews require fallback_devin_mode; a stored preview the organization can no longer use stays stored (unrelated edits preserve it) and its sessions start on fallback_devin_mode.",
             "nullable": true,
@@ -1843,6 +1851,12 @@
         "additionalProperties": false,
         "description": "Applied to every session this automation spawns (including monitor\nsessions).",
         "properties": {
+          "billing_tag_id": {
+            "description": "Billing tag inherited by sessions started by this automation. On update, omit this member to preserve the stored tag or send null to clear it. Setting, changing, or clearing a billing tag requires the ManageSessionGroups permission.",
+            "nullable": true,
+            "title": "Billing Tag Id",
+            "type": "string"
+          },
           "devin_mode": {
             "description": "null = org default. One of normal, fast, lite, ultra, fusion, or a research preview the organization can use (see schemas.available_devin_modes). Research previews require fallback_devin_mode; a stored preview the organization can no longer use stays stored (unrelated edits preserve it) and its sessions start on fallback_devin_mode.",
             "nullable": true,
@@ -1963,10 +1977,12 @@
         "additionalProperties": false,
         "properties": {
           "channel_id": {
+            "description": "Slack channel ID for a channel Devin is a member of. Automation dispatch status pings are posted there.",
             "title": "Channel Id",
             "type": "string"
           },
           "when": {
+            "description": "Which automation dispatch outcomes send a status ping.",
             "enum": [
               "always",
               "dispatch_failed",
@@ -2344,6 +2360,8 @@
               "incident_io:status_changed",
               "incident_io:severity_changed",
               "incident_io:follow_up_created",
+              "incident_io:alert_created",
+              "incident_io:alert_resolved",
               "pagerduty:incident_triggered",
               "pagerduty:incident_acknowledged",
               "pagerduty:incident_resolved",
@@ -2442,6 +2460,8 @@
               "incident_io:status_changed",
               "incident_io:severity_changed",
               "incident_io:follow_up_created",
+              "incident_io:alert_created",
+              "incident_io:alert_resolved",
               "pagerduty:incident_triggered",
               "pagerduty:incident_acknowledged",
               "pagerduty:incident_resolved",
@@ -3042,6 +3062,213 @@
           "default_tag"
         ],
         "title": "DefaultTagResponse",
+        "type": "object"
+      },
+      "EnterpriseSecurityProfileDefaultSelection": {
+        "additionalProperties": false,
+        "description": "A two-state default: none (no default profile) or profile (pin\nprofile_id). There is no ``inherit`` at the enterprise level \u2014 nothing\nsits above the enterprise to inherit from.",
+        "properties": {
+          "profile_id": {
+            "description": "Required when selection is 'profile'; must be omitted otherwise.",
+            "nullable": true,
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "none",
+              "profile"
+            ],
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "selection"
+        ],
+        "title": "EnterpriseSecurityProfileDefaultSelection",
+        "type": "object"
+      },
+      "EnterpriseSecurityProfileDefaultState": {
+        "additionalProperties": false,
+        "description": "Read view of the enterprise default binding.",
+        "properties": {
+          "profile_id": {
+            "nullable": true,
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "none",
+              "profile"
+            ],
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "selection"
+        ],
+        "title": "EnterpriseSecurityProfileDefaultState",
+        "type": "object"
+      },
+      "EnterpriseSecurityProfileResponse": {
+        "additionalProperties": false,
+        "description": "An enterprise-owned security profile, shared with every org in the\nenterprise. The owning enterprise is implied by the caller's token.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "integer"
+          },
+          "devin_mcp_read_only": {
+            "description": "When true, sessions may only call read-only Devin MCP tools (no session creation, automation management, or other write operations).",
+            "title": "Devin Mcp Read Only",
+            "type": "boolean"
+          },
+          "enforcement_level": {
+            "description": "recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.",
+            "enum": [
+              "recommended",
+              "mandatory"
+            ],
+            "title": "Enforcement Level",
+            "type": "string"
+          },
+          "git_access_level": {
+            "enum": [
+              "read_only",
+              "read_write"
+            ],
+            "title": "Git Access Level",
+            "type": "string"
+          },
+          "mcp_config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileMcpConfig"
+              }
+            ],
+            "description": "null = this profile has no MCP opinion.",
+            "nullable": true
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "net_policy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileNetPolicy"
+              }
+            ],
+            "description": "null = this profile has no network opinion (it does NOT mean deny-all).",
+            "nullable": true
+          },
+          "profile_id": {
+            "description": "The security profile's ID.",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "remove_github_cli_token": {
+            "description": "When true, the GitHub CLI token is removed from the session's machine, preventing direct GitHub API access.",
+            "title": "Remove Github Cli Token",
+            "type": "boolean"
+          },
+          "slack_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileSlackChannelAccess"
+              }
+            ],
+            "description": "Ceiling on the Slack channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Slack setting applies.",
+            "nullable": true
+          },
+          "slack_dm_scope": {
+            "description": "Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.",
+            "enum": [
+              "disabled",
+              "org_members",
+              "workspace"
+            ],
+            "nullable": true,
+            "title": "Slack Dm Scope",
+            "type": "string"
+          },
+          "teams_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileTeamsChannelAccess"
+              }
+            ],
+            "description": "Ceiling on the Microsoft Teams channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Teams Default Access applies.",
+            "nullable": true
+          },
+          "teams_dm_scope": {
+            "description": "Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.",
+            "enum": [
+              "disabled",
+              "installed_users"
+            ],
+            "nullable": true,
+            "title": "Teams Dm Scope",
+            "type": "string"
+          },
+          "teams_group_chat_scope": {
+            "description": "Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.",
+            "enum": [
+              "disabled",
+              "origin_chat"
+            ],
+            "nullable": true,
+            "title": "Teams Group Chat Scope",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile_id",
+          "name",
+          "git_access_level",
+          "enforcement_level",
+          "devin_mcp_read_only",
+          "remove_github_cli_token",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "EnterpriseSecurityProfileResponse",
+        "type": "object"
+      },
+      "EnterpriseSecurityProfileSettingsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/EnterpriseSecurityProfileDefaultState"
+          }
+        },
+        "required": [
+          "default"
+        ],
+        "title": "EnterpriseSecurityProfileSettingsResponse",
+        "type": "object"
+      },
+      "EnterpriseSecurityProfileSettingsUpdateRequest": {
+        "additionalProperties": false,
+        "description": "PATCH semantics: omitted fields are left unchanged.",
+        "properties": {
+          "default": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnterpriseSecurityProfileDefaultSelection"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "title": "EnterpriseSecurityProfileSettingsUpdateRequest",
         "type": "object"
       },
       "EnterpriseUser": {
@@ -4083,7 +4310,7 @@
           },
           "source": {
             "default": "slack",
-            "description": "Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira or pylon.",
+            "description": "Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.",
             "enum": [
               "slack",
               "pagerduty",
@@ -4092,13 +4319,14 @@
               "teams",
               "linear",
               "jira",
-              "pylon"
+              "pylon",
+              "incident_io"
             ],
             "title": "Source",
             "type": "string"
           },
           "source_channel_id": {
-            "description": "First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira or Pylon responders.",
+            "description": "First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon or incident.io responders.",
             "title": "Source Channel Id",
             "type": "string"
           },
@@ -4137,7 +4365,7 @@
             "type": "string"
           },
           "triggers": {
-            "description": "Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.",
+            "description": "Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.",
             "items": {
               "$ref": "#/components/schemas/OncallTriggerResponse"
             },
@@ -4344,6 +4572,12 @@
             "title": "Default Runbook",
             "type": "string"
           },
+          "incident_io_connected": {
+            "default": false,
+            "description": "Whether incident.io responders (incident_io:alert_* triggers) are available: the account has an incident.io connection and the feature is enabled.",
+            "title": "Incident Io Connected",
+            "type": "boolean"
+          },
           "jira_connected": {
             "default": false,
             "description": "Whether Jira responders (jira:* issue triggers) are available: the account has a Jira connection and the feature is enabled.",
@@ -4389,7 +4623,7 @@
               },
               "type": "object"
             },
-            "description": "Event source -> event name -> schema. 'pagerduty' is present only when pagerduty_connection_id is set; 'webhook' only when webhook_responders_enabled is true; 'teams' only when teams_connected is true; 'linear' / 'jira' / 'pylon' only when linear_connected / jira_connected / pylon_connected is true.",
+            "description": "Event source -> event name -> schema. 'pagerduty' is present only when pagerduty_connection_id is set; 'webhook' only when webhook_responders_enabled is true; 'teams' only when teams_connected is true; 'linear' / 'jira' / 'pylon' / 'incident_io' only when linear_connected / jira_connected / pylon_connected / incident_io_connected is true.",
             "title": "Sources",
             "type": "object"
           },
@@ -4677,7 +4911,7 @@
                 "$ref": "#/components/schemas/AutomationConditions-Input"
               }
             ],
-            "description": "Automation-style DNF filter over the event. Every Slack AND group requires a channel restriction or at least one completed filter. is_thread_reply alone does not count. For pagerduty:* triggers the filter is optional (e.g. incident.service / incident.priority). Every teams:message AND group needs team_id eq and channel_id eq/in.",
+            "description": "Automation-style DNF filter over the event. Every Slack AND group requires a channel restriction or at least one completed filter. is_thread_reply alone does not count, and is kept only on slack:usergroup_mentioned triggers (is_thread_reply eq true also matches group mentions in thread replies). For pagerduty:* triggers the filter is optional (e.g. incident.service / incident.priority). Every teams:message AND group needs team_id eq and channel_id eq/in.",
             "nullable": true
           },
           "event_type": {
@@ -4707,7 +4941,12 @@
               "jira:assigned",
               "pylon:issue_created",
               "pylon:issue_tag_added",
-              "pylon:issue_status_changed"
+              "pylon:issue_status_changed",
+              "incident_io:alert_created",
+              "incident_io:alert_resolved",
+              "incident_io:incident_created",
+              "incident_io:status_changed",
+              "incident_io:severity_changed"
             ],
             "title": "Event Type",
             "type": "string"
@@ -5039,6 +5278,40 @@
           "items"
         ],
         "title": "PaginatedResponse[Build]",
+        "type": "object"
+      },
+      "PaginatedResponse_EnterpriseSecurityProfileResponse_": {
+        "properties": {
+          "end_cursor": {
+            "description": "Cursor to fetch the next page, or None if this is the last page.",
+            "nullable": true,
+            "title": "End Cursor",
+            "type": "string"
+          },
+          "has_next_page": {
+            "default": false,
+            "description": "Whether there are more items available after this page.",
+            "title": "Has Next Page",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnterpriseSecurityProfileResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "Optional total count (can be omitted for performance).",
+            "nullable": true,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PaginatedResponse[EnterpriseSecurityProfileResponse]",
         "type": "object"
       },
       "PaginatedResponse_EnterpriseUser_": {
@@ -5585,6 +5858,40 @@
         "title": "PaginatedResponse[SecretResponse]",
         "type": "object"
       },
+      "PaginatedResponse_SecurityProfileResponse_": {
+        "properties": {
+          "end_cursor": {
+            "description": "Cursor to fetch the next page, or None if this is the last page.",
+            "nullable": true,
+            "title": "End Cursor",
+            "type": "string"
+          },
+          "has_next_page": {
+            "default": false,
+            "description": "Whether there are more items available after this page.",
+            "title": "Has Next Page",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityProfileResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "Optional total count (can be omitted for performance).",
+            "nullable": true,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PaginatedResponse[SecurityProfileResponse]",
+        "type": "object"
+      },
       "PaginatedResponse_ServiceUser_": {
         "properties": {
           "end_cursor": {
@@ -6074,6 +6381,12 @@
       },
       "Role": {
         "properties": {
+          "is_default": {
+            "default": false,
+            "description": "Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.",
+            "title": "Is Default",
+            "type": "boolean"
+          },
           "role_id": {
             "title": "Role Id",
             "type": "string"
@@ -6118,6 +6431,12 @@
       },
       "RoleDetailResponse": {
         "properties": {
+          "is_default": {
+            "default": false,
+            "description": "Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.",
+            "title": "Is Default",
+            "type": "boolean"
+          },
           "permissions": {
             "description": "List of permission identifiers granted to this role.",
             "items": {
@@ -6685,6 +7004,646 @@
           "access_type"
         ],
         "title": "SecretResponse",
+        "type": "object"
+      },
+      "SecurityProfileCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "devin_mcp_read_only": {
+            "default": false,
+            "title": "Devin Mcp Read Only",
+            "type": "boolean"
+          },
+          "enforcement_level": {
+            "default": "recommended",
+            "enum": [
+              "recommended",
+              "mandatory"
+            ],
+            "title": "Enforcement Level",
+            "type": "string"
+          },
+          "git_access_level": {
+            "default": "read_write",
+            "enum": [
+              "read_only",
+              "read_write"
+            ],
+            "title": "Git Access Level",
+            "type": "string"
+          },
+          "mcp_config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileMcpConfig"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "net_policy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileNetPolicy"
+              }
+            ],
+            "description": "Omitted = an allow list containing only the git integration host (the same default the Security Profiles UI starts from); explicit null = this profile has no network opinion (it does NOT mean deny-all). Because the default allow list does not include api.github.com, a request with remove_github_cli_token=false must supply net_policy explicitly (or null).",
+            "nullable": true
+          },
+          "remove_github_cli_token": {
+            "default": true,
+            "title": "Remove Github Cli Token",
+            "type": "boolean"
+          },
+          "slack_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileSlackChannelAccess"
+              }
+            ],
+            "description": "Omitted or null = this profile has no Slack channel opinion (the organization's Slack setting applies).",
+            "nullable": true
+          },
+          "slack_dm_scope": {
+            "description": "Omitted or null = this profile has no Slack DM opinion (the organization's Slack setting applies).",
+            "enum": [
+              "disabled",
+              "org_members",
+              "workspace"
+            ],
+            "nullable": true,
+            "title": "Slack Dm Scope",
+            "type": "string"
+          },
+          "teams_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileTeamsChannelAccess"
+              }
+            ],
+            "description": "Omitted or null = this profile has no Teams channel opinion (the organization's Teams Default Access applies).",
+            "nullable": true
+          },
+          "teams_dm_scope": {
+            "description": "Omitted or null = this profile has no Teams DM opinion (the organization's Teams Default Access applies).",
+            "enum": [
+              "disabled",
+              "installed_users"
+            ],
+            "nullable": true,
+            "title": "Teams Dm Scope",
+            "type": "string"
+          },
+          "teams_group_chat_scope": {
+            "description": "Omitted or null = this profile has no Teams group-chat opinion (derived from the organization's Teams Default Access like DMs).",
+            "enum": [
+              "disabled",
+              "origin_chat"
+            ],
+            "nullable": true,
+            "title": "Teams Group Chat Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SecurityProfileCreateRequest",
+        "type": "object"
+      },
+      "SecurityProfileDefaultSelection": {
+        "additionalProperties": false,
+        "description": "A tri-state default: inherit (no binding of its own \u2014 fall through to\nthe ancestor's default), none (explicit opt-out: no profile, even when an\nancestor has a recommended default), or profile (pin profile_id).\n\nAn opt-out cannot escape a mandatory ancestor profile: it is stored\nfaithfully but has no effect while the mandatory profile exists.",
+        "properties": {
+          "profile_id": {
+            "description": "Required when selection is 'profile'; must be omitted otherwise.",
+            "nullable": true,
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "inherit",
+              "none",
+              "profile"
+            ],
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "selection"
+        ],
+        "title": "SecurityProfileDefaultSelection",
+        "type": "object"
+      },
+      "SecurityProfileDefaultState": {
+        "additionalProperties": false,
+        "description": "Read view of one stored default binding.",
+        "properties": {
+          "profile_id": {
+            "nullable": true,
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "profile_scope": {
+            "description": "Owning scope of the pinned profile. Set only when selection is 'profile'; an org default may pin an enterprise-shared profile.",
+            "enum": [
+              "org",
+              "enterprise"
+            ],
+            "nullable": true,
+            "title": "Profile Scope",
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "inherit",
+              "none",
+              "profile"
+            ],
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "selection"
+        ],
+        "title": "SecurityProfileDefaultState",
+        "type": "object"
+      },
+      "SecurityProfileHostnameDestination": {
+        "additionalProperties": false,
+        "properties": {
+          "hostname": {
+            "title": "Hostname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hostname"
+        ],
+        "title": "SecurityProfileHostnameDestination",
+        "type": "object"
+      },
+      "SecurityProfileIpv4Destination": {
+        "additionalProperties": false,
+        "properties": {
+          "ipv4": {
+            "title": "Ipv4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ipv4"
+        ],
+        "title": "SecurityProfileIpv4Destination",
+        "type": "object"
+      },
+      "SecurityProfileIpv6Destination": {
+        "additionalProperties": false,
+        "properties": {
+          "ipv6": {
+            "title": "Ipv6",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ipv6"
+        ],
+        "title": "SecurityProfileIpv6Destination",
+        "type": "object"
+      },
+      "SecurityProfileMcpConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "servers": {
+            "description": "MCP servers sessions governed by this profile may use, keyed by slug: a marketplace slug (the slug field of the mcp-servers resource, e.g. 'github', 'notion') or an installation's slug. When a custom installation shares a slug with a marketplace server, the custom installation wins.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Servers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "servers"
+        ],
+        "title": "SecurityProfileMcpConfig",
+        "type": "object"
+      },
+      "SecurityProfileNetPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "allow": {
+            "description": "Allowed destinations; anything not listed is blocked. Hostname entries support wildcards (e.g. *.github.com). An empty list is a valid deny-all policy.",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SecurityProfileHostnameDestination"
+                },
+                {
+                  "$ref": "#/components/schemas/SecurityProfileIpv4Destination"
+                },
+                {
+                  "$ref": "#/components/schemas/SecurityProfileIpv6Destination"
+                }
+              ]
+            },
+            "title": "Allow",
+            "type": "array"
+          }
+        },
+        "required": [
+          "allow"
+        ],
+        "title": "SecurityProfileNetPolicy",
+        "type": "object"
+      },
+      "SecurityProfileResponse": {
+        "additionalProperties": false,
+        "description": "An organization-owned security profile.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "integer"
+          },
+          "devin_mcp_read_only": {
+            "description": "When true, sessions may only call read-only Devin MCP tools (no session creation, automation management, or other write operations).",
+            "title": "Devin Mcp Read Only",
+            "type": "boolean"
+          },
+          "enforcement_level": {
+            "description": "recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.",
+            "enum": [
+              "recommended",
+              "mandatory"
+            ],
+            "title": "Enforcement Level",
+            "type": "string"
+          },
+          "git_access_level": {
+            "enum": [
+              "read_only",
+              "read_write"
+            ],
+            "title": "Git Access Level",
+            "type": "string"
+          },
+          "mcp_config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileMcpConfig"
+              }
+            ],
+            "description": "null = this profile has no MCP opinion.",
+            "nullable": true
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "net_policy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileNetPolicy"
+              }
+            ],
+            "description": "null = this profile has no network opinion (it does NOT mean deny-all).",
+            "nullable": true
+          },
+          "org_id": {
+            "title": "Org Id",
+            "type": "string"
+          },
+          "profile_id": {
+            "description": "The security profile's ID.",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "remove_github_cli_token": {
+            "description": "When true, the GitHub CLI token is removed from the session's machine, preventing direct GitHub API access.",
+            "title": "Remove Github Cli Token",
+            "type": "boolean"
+          },
+          "slack_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileSlackChannelAccess"
+              }
+            ],
+            "description": "Ceiling on the Slack channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Slack setting applies.",
+            "nullable": true
+          },
+          "slack_dm_scope": {
+            "description": "Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.",
+            "enum": [
+              "disabled",
+              "org_members",
+              "workspace"
+            ],
+            "nullable": true,
+            "title": "Slack Dm Scope",
+            "type": "string"
+          },
+          "teams_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileTeamsChannelAccess"
+              }
+            ],
+            "description": "Ceiling on the Microsoft Teams channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Teams Default Access applies.",
+            "nullable": true
+          },
+          "teams_dm_scope": {
+            "description": "Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.",
+            "enum": [
+              "disabled",
+              "installed_users"
+            ],
+            "nullable": true,
+            "title": "Teams Dm Scope",
+            "type": "string"
+          },
+          "teams_group_chat_scope": {
+            "description": "Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.",
+            "enum": [
+              "disabled",
+              "origin_chat"
+            ],
+            "nullable": true,
+            "title": "Teams Group Chat Scope",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile_id",
+          "name",
+          "git_access_level",
+          "enforcement_level",
+          "devin_mcp_read_only",
+          "remove_github_cli_token",
+          "created_at",
+          "updated_at",
+          "org_id"
+        ],
+        "title": "SecurityProfileResponse",
+        "type": "object"
+      },
+      "SecurityProfileSettingsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "automations_default": {
+            "$ref": "#/components/schemas/SecurityProfileDefaultState",
+            "description": "Default for automation-triggered sessions. Sits between the org/enterprise defaults and each automation's own binding."
+          },
+          "default": {
+            "$ref": "#/components/schemas/SecurityProfileDefaultState"
+          }
+        },
+        "required": [
+          "default",
+          "automations_default"
+        ],
+        "title": "SecurityProfileSettingsResponse",
+        "type": "object"
+      },
+      "SecurityProfileSettingsUpdateRequest": {
+        "additionalProperties": false,
+        "description": "PATCH semantics: omitted fields are left unchanged.",
+        "properties": {
+          "automations_default": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileDefaultSelection"
+              }
+            ],
+            "nullable": true
+          },
+          "default": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileDefaultSelection"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "title": "SecurityProfileSettingsUpdateRequest",
+        "type": "object"
+      },
+      "SecurityProfileSlackChannel": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_id": {
+            "description": "Slack channel ID.",
+            "minLength": 1,
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "team_id": {
+            "description": "Slack workspace (team) ID.",
+            "minLength": 1,
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "channel_id"
+        ],
+        "title": "SecurityProfileSlackChannel",
+        "type": "object"
+      },
+      "SecurityProfileSlackChannelAccess": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "description": "Channels allowed when mode is 'specific'; ignored (and returned empty) for the other modes.",
+            "items": {
+              "$ref": "#/components/schemas/SecurityProfileSlackChannel"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "mode": {
+            "description": "none = sessions may not read or post in any channel; specific = only the listed channels; all_public = any public channel the Slack app is a member of.",
+            "enum": [
+              "none",
+              "specific",
+              "all_public"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "SecurityProfileSlackChannelAccess",
+        "type": "object"
+      },
+      "SecurityProfileTeamsChannel": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_id": {
+            "description": "Teams channel ID ('19:...@thread.tacv2').",
+            "minLength": 1,
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "team_id": {
+            "description": "Entra group ID of the Microsoft Teams team.",
+            "minLength": 1,
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "channel_id"
+        ],
+        "title": "SecurityProfileTeamsChannel",
+        "type": "object"
+      },
+      "SecurityProfileTeamsChannelAccess": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "description": "Channels allowed when mode is 'specific'; ignored (and returned empty) for the other modes.",
+            "items": {
+              "$ref": "#/components/schemas/SecurityProfileTeamsChannel"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "mode": {
+            "description": "none = sessions may not read or post in any channel; specific = only the listed channels; installed_teams = any channel of a team the Devin app is installed in.",
+            "enum": [
+              "none",
+              "specific",
+              "installed_teams"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "SecurityProfileTeamsChannelAccess",
+        "type": "object"
+      },
+      "SecurityProfileUpdateRequest": {
+        "additionalProperties": false,
+        "description": "PATCH semantics: omitted fields are left unchanged; explicit null\nclears the nullable fields (net_policy, mcp_config, slack_channel_access,\nslack_dm_scope, teams_channel_access, teams_dm_scope,\nteams_group_chat_scope) and is rejected for the others.",
+        "properties": {
+          "devin_mcp_read_only": {
+            "nullable": true,
+            "title": "Devin Mcp Read Only",
+            "type": "boolean"
+          },
+          "enforcement_level": {
+            "enum": [
+              "recommended",
+              "mandatory"
+            ],
+            "nullable": true,
+            "title": "Enforcement Level",
+            "type": "string"
+          },
+          "git_access_level": {
+            "enum": [
+              "read_only",
+              "read_write"
+            ],
+            "nullable": true,
+            "title": "Git Access Level",
+            "type": "string"
+          },
+          "mcp_config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileMcpConfig"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "nullable": true,
+            "title": "Name",
+            "type": "string"
+          },
+          "net_policy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileNetPolicy"
+              }
+            ],
+            "nullable": true
+          },
+          "remove_github_cli_token": {
+            "nullable": true,
+            "title": "Remove Github Cli Token",
+            "type": "boolean"
+          },
+          "slack_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileSlackChannelAccess"
+              }
+            ],
+            "nullable": true
+          },
+          "slack_dm_scope": {
+            "enum": [
+              "disabled",
+              "org_members",
+              "workspace"
+            ],
+            "nullable": true,
+            "title": "Slack Dm Scope",
+            "type": "string"
+          },
+          "teams_channel_access": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileTeamsChannelAccess"
+              }
+            ],
+            "nullable": true
+          },
+          "teams_dm_scope": {
+            "enum": [
+              "disabled",
+              "installed_users"
+            ],
+            "nullable": true,
+            "title": "Teams Dm Scope",
+            "type": "string"
+          },
+          "teams_group_chat_scope": {
+            "enum": [
+              "disabled",
+              "origin_chat"
+            ],
+            "nullable": true,
+            "title": "Teams Group Chat Scope",
+            "type": "string"
+          }
+        },
+        "title": "SecurityProfileUpdateRequest",
         "type": "object"
       },
       "ServiceUser": {
@@ -21998,6 +22957,652 @@
         ]
       }
     },
+    "/v3beta1/enterprise/security-profile-settings": {
+      "get": {
+        "description": "Get the enterprise's default security-profile selection.",
+        "operationId": "handle_get_security_profile_settings_v3beta1_enterprise_security_profile_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSecurityProfileSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get enterprise security profile settings",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "patch": {
+        "description": "Update the enterprise's default security-profile selection. Omitted\nfields are left unchanged. Only enterprise-owned profiles may be pinned.",
+        "operationId": "handle_update_security_profile_settings_v3beta1_enterprise_security_profile_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterpriseSecurityProfileSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSecurityProfileSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Update enterprise security profile settings",
+        "tags": [
+          "security-profiles"
+        ]
+      }
+    },
+    "/v3beta1/enterprise/security-profiles": {
+      "get": {
+        "description": "List the enterprise's security profiles, shared with every org in the\nenterprise. Each org's own profiles are listed on the org paths.",
+        "operationId": "handle_list_security_profiles_v3beta1_enterprise_security_profiles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "After",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "First",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_EnterpriseSecurityProfileResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "List enterprise security profiles",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "post": {
+        "description": "Create an enterprise-owned security profile.",
+        "operationId": "handle_create_security_profile_v3beta1_enterprise_security_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityProfileCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Create an enterprise security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      }
+    },
+    "/v3beta1/enterprise/security-profiles/{profile_id}": {
+      "delete": {
+        "description": "Delete an enterprise-owned security profile. Fails with 409 while\nbindings (defaults, playbooks, automations, sessions \u2014 including orgs'\nown bindings) still reference it; the 409 detail lists the referencing\nresource types.",
+        "operationId": "handle_delete_security_profile_v3beta1_enterprise_security_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Delete an enterprise security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "get": {
+        "description": "Get one of the enterprise's security profiles by ID.",
+        "operationId": "handle_get_security_profile_v3beta1_enterprise_security_profiles__profile_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get an enterprise security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "patch": {
+        "description": "Update an enterprise-owned security profile. Omitted fields are left\nunchanged; explicit null clears net_policy / mcp_config.",
+        "operationId": "handle_update_security_profile_v3beta1_enterprise_security_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Update an enterprise security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      }
+    },
     "/v3beta1/enterprise/service-users/{service_user_id}/api-keys": {
       "get": {
         "description": "List API keys for a service user, optionally filtered by status.",
@@ -22427,6 +24032,735 @@
         "summary": "Rotate API key for service user",
         "tags": [
           "service_user_api_keys"
+        ]
+      }
+    },
+    "/v3beta1/organizations/{org_id}/security-profile-settings": {
+      "get": {
+        "description": "Get the organization's default security-profile selections.",
+        "operationId": "handle_get_security_profile_settings_v3beta1_organizations__org_id__security_profile_settings_get",
+        "parameters": [
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityProfileSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get org security profile settings",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "patch": {
+        "description": "Update the organization's default security-profile selections.\nOmitted fields are left unchanged. A pinned profile may be org-owned or\none of the org's enterprise's shared profiles.",
+        "operationId": "handle_update_security_profile_settings_v3beta1_organizations__org_id__security_profile_settings_patch",
+        "parameters": [
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityProfileSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityProfileSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Update org security profile settings",
+        "tags": [
+          "security-profiles"
+        ]
+      }
+    },
+    "/v3beta1/organizations/{org_id}/security-profiles": {
+      "get": {
+        "description": "List the organization's own security profiles. Enterprise-shared\nprofiles are listed on the enterprise security-profiles path.",
+        "operationId": "handle_list_security_profiles_v3beta1_organizations__org_id__security_profiles_get",
+        "parameters": [
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "After",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "first",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "First",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_SecurityProfileResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "List org security profiles",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "post": {
+        "description": "Create an organization-owned security profile.",
+        "operationId": "handle_create_security_profile_v3beta1_organizations__org_id__security_profiles_post",
+        "parameters": [
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityProfileCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Create an org security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      }
+    },
+    "/v3beta1/organizations/{org_id}/security-profiles/{profile_id}": {
+      "delete": {
+        "description": "Delete an organization-owned security profile. Fails with 409 while\nbindings (defaults, playbooks, automations, sessions) still reference it;\nthe 409 detail lists the referencing resource types.",
+        "operationId": "handle_delete_security_profile_v3beta1_organizations__org_id__security_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Delete an org security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "get": {
+        "description": "Get one of the organization's own security profiles by ID.",
+        "operationId": "handle_get_security_profile_v3beta1_organizations__org_id__security_profiles__profile_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get an org security profile",
+        "tags": [
+          "security-profiles"
+        ]
+      },
+      "patch": {
+        "description": "Update an organization-owned security profile. Omitted fields are\nleft unchanged; explicit null clears net_policy / mcp_config.",
+        "operationId": "handle_update_security_profile_v3beta1_organizations__org_id__security_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organization ID (prefix: org-)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "example": "org-abc123def456",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Update an org security profile",
+        "tags": [
+          "security-profiles"
         ]
       }
     }

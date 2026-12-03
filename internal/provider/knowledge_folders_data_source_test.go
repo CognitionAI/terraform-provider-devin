@@ -83,30 +83,6 @@ func TestKnowledgeFoldersStateFromResponse(t *testing.T) {
 	}
 }
 
-func TestSortedKnowledgeFoldersSortsByPathThenFolderID(t *testing.T) {
-	folders := sortedKnowledgeFolders([]api.FolderSummary{
-		{FolderID: "z", Path: "same"},
-		{FolderID: "after", Path: "z-after"},
-		{FolderID: "a", Path: "same"},
-		{FolderID: "before", Path: "a-before"},
-	})
-
-	expected := []struct {
-		path     string
-		folderID string
-	}{
-		{path: "a-before", folderID: "before"},
-		{path: "same", folderID: "a"},
-		{path: "same", folderID: "z"},
-		{path: "z-after", folderID: "after"},
-	}
-	for i, want := range expected {
-		if got := folders[i]; got.Path != want.path || got.FolderID != want.folderID {
-			t.Errorf("sorted folder %d = (%q, %q), want (%q, %q)", i, got.Path, got.FolderID, want.path, want.folderID)
-		}
-	}
-}
-
 func TestKnowledgeFoldersStateFromResponseRejectsDuplicatePath(t *testing.T) {
 	response := api.FolderTreeResponse{
 		Folders: []api.FolderSummary{

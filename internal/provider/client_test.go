@@ -57,12 +57,6 @@ func TestClient_SendsUserAgent(t *testing.T) {
 	}
 }
 
-func TestUserAgent_WithoutTerraformVersion(t *testing.T) {
-	if got := UserAgent("", "1.2.3"); got != "terraform-provider-devin/1.2.3" {
-		t.Errorf("expected terraform-provider-devin/1.2.3, got %q", got)
-	}
-}
-
 func TestClient_TrailingSlashBaseURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v3/test" {

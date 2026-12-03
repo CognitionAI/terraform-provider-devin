@@ -167,6 +167,8 @@ const (
 	AutomationSchemaFieldDefTypeFilePaths               AutomationSchemaFieldDefType = "file_paths"
 	AutomationSchemaFieldDefTypeGithubRepo              AutomationSchemaFieldDefType = "github_repo"
 	AutomationSchemaFieldDefTypeGitlabRepo              AutomationSchemaFieldDefType = "gitlab_repo"
+	AutomationSchemaFieldDefTypeIncidentIoAlertPriority AutomationSchemaFieldDefType = "incident_io_alert_priority"
+	AutomationSchemaFieldDefTypeIncidentIoAlertSource   AutomationSchemaFieldDefType = "incident_io_alert_source"
 	AutomationSchemaFieldDefTypeIncidentIoIncidentType  AutomationSchemaFieldDefType = "incident_io_incident_type"
 	AutomationSchemaFieldDefTypeIncidentIoSeverity      AutomationSchemaFieldDefType = "incident_io_severity"
 	AutomationSchemaFieldDefTypeIncidentIoStatus        AutomationSchemaFieldDefType = "incident_io_status"
@@ -225,9 +227,9 @@ const (
 
 // Defines values for AutomationSecurityProfileResponseSelection.
 const (
-	Inherit AutomationSecurityProfileResponseSelection = "inherit"
-	None    AutomationSecurityProfileResponseSelection = "none"
-	Profile AutomationSecurityProfileResponseSelection = "profile"
+	AutomationSecurityProfileResponseSelectionInherit AutomationSecurityProfileResponseSelection = "inherit"
+	AutomationSecurityProfileResponseSelectionNone    AutomationSecurityProfileResponseSelection = "none"
+	AutomationSecurityProfileResponseSelectionProfile AutomationSecurityProfileResponseSelection = "profile"
 )
 
 // Defines values for AutomationSessionSettingsInputFallbackDevinMode.
@@ -325,6 +327,8 @@ const (
 	AutomationTriggerRequestInputEventTypeGitlabPipeline                        AutomationTriggerRequestInputEventType = "gitlab:pipeline"
 	AutomationTriggerRequestInputEventTypeGitlabPush                            AutomationTriggerRequestInputEventType = "gitlab:push"
 	AutomationTriggerRequestInputEventTypeGmailMessageReceived                  AutomationTriggerRequestInputEventType = "gmail:message_received"
+	AutomationTriggerRequestInputEventTypeIncidentIoAlertCreated                AutomationTriggerRequestInputEventType = "incident_io:alert_created"
+	AutomationTriggerRequestInputEventTypeIncidentIoAlertResolved               AutomationTriggerRequestInputEventType = "incident_io:alert_resolved"
 	AutomationTriggerRequestInputEventTypeIncidentIoFollowUpCreated             AutomationTriggerRequestInputEventType = "incident_io:follow_up_created"
 	AutomationTriggerRequestInputEventTypeIncidentIoIncidentCreated             AutomationTriggerRequestInputEventType = "incident_io:incident_created"
 	AutomationTriggerRequestInputEventTypeIncidentIoSeverityChanged             AutomationTriggerRequestInputEventType = "incident_io:severity_changed"
@@ -386,6 +390,8 @@ const (
 	AutomationTriggerRequestOutputEventTypeGitlabPipeline                        AutomationTriggerRequestOutputEventType = "gitlab:pipeline"
 	AutomationTriggerRequestOutputEventTypeGitlabPush                            AutomationTriggerRequestOutputEventType = "gitlab:push"
 	AutomationTriggerRequestOutputEventTypeGmailMessageReceived                  AutomationTriggerRequestOutputEventType = "gmail:message_received"
+	AutomationTriggerRequestOutputEventTypeIncidentIoAlertCreated                AutomationTriggerRequestOutputEventType = "incident_io:alert_created"
+	AutomationTriggerRequestOutputEventTypeIncidentIoAlertResolved               AutomationTriggerRequestOutputEventType = "incident_io:alert_resolved"
 	AutomationTriggerRequestOutputEventTypeIncidentIoFollowUpCreated             AutomationTriggerRequestOutputEventType = "incident_io:follow_up_created"
 	AutomationTriggerRequestOutputEventTypeIncidentIoIncidentCreated             AutomationTriggerRequestOutputEventType = "incident_io:incident_created"
 	AutomationTriggerRequestOutputEventTypeIncidentIoSeverityChanged             AutomationTriggerRequestOutputEventType = "incident_io:severity_changed"
@@ -469,6 +475,49 @@ const (
 	CreateOrgBlueprintBodySourceGit      CreateOrgBlueprintBodySource = "git"
 )
 
+// Defines values for EnterpriseSecurityProfileDefaultSelectionSelection.
+const (
+	EnterpriseSecurityProfileDefaultSelectionSelectionNone    EnterpriseSecurityProfileDefaultSelectionSelection = "none"
+	EnterpriseSecurityProfileDefaultSelectionSelectionProfile EnterpriseSecurityProfileDefaultSelectionSelection = "profile"
+)
+
+// Defines values for EnterpriseSecurityProfileDefaultStateSelection.
+const (
+	EnterpriseSecurityProfileDefaultStateSelectionNone    EnterpriseSecurityProfileDefaultStateSelection = "none"
+	EnterpriseSecurityProfileDefaultStateSelectionProfile EnterpriseSecurityProfileDefaultStateSelection = "profile"
+)
+
+// Defines values for EnterpriseSecurityProfileResponseEnforcementLevel.
+const (
+	EnterpriseSecurityProfileResponseEnforcementLevelMandatory   EnterpriseSecurityProfileResponseEnforcementLevel = "mandatory"
+	EnterpriseSecurityProfileResponseEnforcementLevelRecommended EnterpriseSecurityProfileResponseEnforcementLevel = "recommended"
+)
+
+// Defines values for EnterpriseSecurityProfileResponseGitAccessLevel.
+const (
+	EnterpriseSecurityProfileResponseGitAccessLevelReadOnly  EnterpriseSecurityProfileResponseGitAccessLevel = "read_only"
+	EnterpriseSecurityProfileResponseGitAccessLevelReadWrite EnterpriseSecurityProfileResponseGitAccessLevel = "read_write"
+)
+
+// Defines values for EnterpriseSecurityProfileResponseSlackDmScope.
+const (
+	EnterpriseSecurityProfileResponseSlackDmScopeDisabled   EnterpriseSecurityProfileResponseSlackDmScope = "disabled"
+	EnterpriseSecurityProfileResponseSlackDmScopeOrgMembers EnterpriseSecurityProfileResponseSlackDmScope = "org_members"
+	EnterpriseSecurityProfileResponseSlackDmScopeWorkspace  EnterpriseSecurityProfileResponseSlackDmScope = "workspace"
+)
+
+// Defines values for EnterpriseSecurityProfileResponseTeamsDmScope.
+const (
+	EnterpriseSecurityProfileResponseTeamsDmScopeDisabled       EnterpriseSecurityProfileResponseTeamsDmScope = "disabled"
+	EnterpriseSecurityProfileResponseTeamsDmScopeInstalledUsers EnterpriseSecurityProfileResponseTeamsDmScope = "installed_users"
+)
+
+// Defines values for EnterpriseSecurityProfileResponseTeamsGroupChatScope.
+const (
+	EnterpriseSecurityProfileResponseTeamsGroupChatScopeDisabled   EnterpriseSecurityProfileResponseTeamsGroupChatScope = "disabled"
+	EnterpriseSecurityProfileResponseTeamsGroupChatScopeOriginChat EnterpriseSecurityProfileResponseTeamsGroupChatScope = "origin_chat"
+)
+
 // Defines values for GitConnectionResponseGitProviderType.
 const (
 	AzureDevopsOauth      GitConnectionResponseGitProviderType = "azure_devops_oauth"
@@ -520,14 +569,15 @@ const (
 
 // Defines values for OncallResponderResponseSource.
 const (
-	Jira      OncallResponderResponseSource = "jira"
-	Linear    OncallResponderResponseSource = "linear"
-	Pagerduty OncallResponderResponseSource = "pagerduty"
-	Pylon     OncallResponderResponseSource = "pylon"
-	Schedule  OncallResponderResponseSource = "schedule"
-	Slack     OncallResponderResponseSource = "slack"
-	Teams     OncallResponderResponseSource = "teams"
-	Webhook   OncallResponderResponseSource = "webhook"
+	IncidentIo OncallResponderResponseSource = "incident_io"
+	Jira       OncallResponderResponseSource = "jira"
+	Linear     OncallResponderResponseSource = "linear"
+	Pagerduty  OncallResponderResponseSource = "pagerduty"
+	Pylon      OncallResponderResponseSource = "pylon"
+	Schedule   OncallResponderResponseSource = "schedule"
+	Slack      OncallResponderResponseSource = "slack"
+	Teams      OncallResponderResponseSource = "teams"
+	Webhook    OncallResponderResponseSource = "webhook"
 )
 
 // Defines values for OncallResponderResponseTeamsReplyAccess.
@@ -623,17 +673,22 @@ const (
 
 // Defines values for OncallToolsPatchSlackDmScope.
 const (
-	OrgMembers OncallToolsPatchSlackDmScope = "org_members"
-	Workspace  OncallToolsPatchSlackDmScope = "workspace"
+	OncallToolsPatchSlackDmScopeOrgMembers OncallToolsPatchSlackDmScope = "org_members"
+	OncallToolsPatchSlackDmScopeWorkspace  OncallToolsPatchSlackDmScope = "workspace"
 )
 
 // Defines values for OncallToolsPatchTeamsDmScope.
 const (
-	InstalledUsers OncallToolsPatchTeamsDmScope = "installed_users"
+	OncallToolsPatchTeamsDmScopeInstalledUsers OncallToolsPatchTeamsDmScope = "installed_users"
 )
 
 // Defines values for OncallTriggerRequestEventType.
 const (
+	IncidentIoAlertCreated        OncallTriggerRequestEventType = "incident_io:alert_created"
+	IncidentIoAlertResolved       OncallTriggerRequestEventType = "incident_io:alert_resolved"
+	IncidentIoIncidentCreated     OncallTriggerRequestEventType = "incident_io:incident_created"
+	IncidentIoSeverityChanged     OncallTriggerRequestEventType = "incident_io:severity_changed"
+	IncidentIoStatusChanged       OncallTriggerRequestEventType = "incident_io:status_changed"
 	JiraAssigned                  OncallTriggerRequestEventType = "jira:assigned"
 	JiraIssueCreated              OncallTriggerRequestEventType = "jira:issue_created"
 	JiraIssueUpdated              OncallTriggerRequestEventType = "jira:issue_updated"
@@ -763,6 +818,133 @@ const (
 	SecretResponseSecretTypeTotp     SecretResponseSecretType = "totp"
 )
 
+// Defines values for SecurityProfileCreateRequestEnforcementLevel.
+const (
+	SecurityProfileCreateRequestEnforcementLevelMandatory   SecurityProfileCreateRequestEnforcementLevel = "mandatory"
+	SecurityProfileCreateRequestEnforcementLevelRecommended SecurityProfileCreateRequestEnforcementLevel = "recommended"
+)
+
+// Defines values for SecurityProfileCreateRequestGitAccessLevel.
+const (
+	SecurityProfileCreateRequestGitAccessLevelReadOnly  SecurityProfileCreateRequestGitAccessLevel = "read_only"
+	SecurityProfileCreateRequestGitAccessLevelReadWrite SecurityProfileCreateRequestGitAccessLevel = "read_write"
+)
+
+// Defines values for SecurityProfileCreateRequestSlackDmScope.
+const (
+	SecurityProfileCreateRequestSlackDmScopeDisabled   SecurityProfileCreateRequestSlackDmScope = "disabled"
+	SecurityProfileCreateRequestSlackDmScopeOrgMembers SecurityProfileCreateRequestSlackDmScope = "org_members"
+	SecurityProfileCreateRequestSlackDmScopeWorkspace  SecurityProfileCreateRequestSlackDmScope = "workspace"
+)
+
+// Defines values for SecurityProfileCreateRequestTeamsDmScope.
+const (
+	SecurityProfileCreateRequestTeamsDmScopeDisabled       SecurityProfileCreateRequestTeamsDmScope = "disabled"
+	SecurityProfileCreateRequestTeamsDmScopeInstalledUsers SecurityProfileCreateRequestTeamsDmScope = "installed_users"
+)
+
+// Defines values for SecurityProfileCreateRequestTeamsGroupChatScope.
+const (
+	SecurityProfileCreateRequestTeamsGroupChatScopeDisabled   SecurityProfileCreateRequestTeamsGroupChatScope = "disabled"
+	SecurityProfileCreateRequestTeamsGroupChatScopeOriginChat SecurityProfileCreateRequestTeamsGroupChatScope = "origin_chat"
+)
+
+// Defines values for SecurityProfileDefaultSelectionSelection.
+const (
+	SecurityProfileDefaultSelectionSelectionInherit SecurityProfileDefaultSelectionSelection = "inherit"
+	SecurityProfileDefaultSelectionSelectionNone    SecurityProfileDefaultSelectionSelection = "none"
+	SecurityProfileDefaultSelectionSelectionProfile SecurityProfileDefaultSelectionSelection = "profile"
+)
+
+// Defines values for SecurityProfileDefaultStateProfileScope.
+const (
+	SecurityProfileDefaultStateProfileScopeEnterprise SecurityProfileDefaultStateProfileScope = "enterprise"
+	SecurityProfileDefaultStateProfileScopeOrg        SecurityProfileDefaultStateProfileScope = "org"
+)
+
+// Defines values for SecurityProfileDefaultStateSelection.
+const (
+	SecurityProfileDefaultStateSelectionInherit SecurityProfileDefaultStateSelection = "inherit"
+	SecurityProfileDefaultStateSelectionNone    SecurityProfileDefaultStateSelection = "none"
+	SecurityProfileDefaultStateSelectionProfile SecurityProfileDefaultStateSelection = "profile"
+)
+
+// Defines values for SecurityProfileResponseEnforcementLevel.
+const (
+	SecurityProfileResponseEnforcementLevelMandatory   SecurityProfileResponseEnforcementLevel = "mandatory"
+	SecurityProfileResponseEnforcementLevelRecommended SecurityProfileResponseEnforcementLevel = "recommended"
+)
+
+// Defines values for SecurityProfileResponseGitAccessLevel.
+const (
+	SecurityProfileResponseGitAccessLevelReadOnly  SecurityProfileResponseGitAccessLevel = "read_only"
+	SecurityProfileResponseGitAccessLevelReadWrite SecurityProfileResponseGitAccessLevel = "read_write"
+)
+
+// Defines values for SecurityProfileResponseSlackDmScope.
+const (
+	SecurityProfileResponseSlackDmScopeDisabled   SecurityProfileResponseSlackDmScope = "disabled"
+	SecurityProfileResponseSlackDmScopeOrgMembers SecurityProfileResponseSlackDmScope = "org_members"
+	SecurityProfileResponseSlackDmScopeWorkspace  SecurityProfileResponseSlackDmScope = "workspace"
+)
+
+// Defines values for SecurityProfileResponseTeamsDmScope.
+const (
+	SecurityProfileResponseTeamsDmScopeDisabled       SecurityProfileResponseTeamsDmScope = "disabled"
+	SecurityProfileResponseTeamsDmScopeInstalledUsers SecurityProfileResponseTeamsDmScope = "installed_users"
+)
+
+// Defines values for SecurityProfileResponseTeamsGroupChatScope.
+const (
+	SecurityProfileResponseTeamsGroupChatScopeDisabled   SecurityProfileResponseTeamsGroupChatScope = "disabled"
+	SecurityProfileResponseTeamsGroupChatScopeOriginChat SecurityProfileResponseTeamsGroupChatScope = "origin_chat"
+)
+
+// Defines values for SecurityProfileSlackChannelAccessMode.
+const (
+	SecurityProfileSlackChannelAccessModeAllPublic SecurityProfileSlackChannelAccessMode = "all_public"
+	SecurityProfileSlackChannelAccessModeNone      SecurityProfileSlackChannelAccessMode = "none"
+	SecurityProfileSlackChannelAccessModeSpecific  SecurityProfileSlackChannelAccessMode = "specific"
+)
+
+// Defines values for SecurityProfileTeamsChannelAccessMode.
+const (
+	InstalledTeams SecurityProfileTeamsChannelAccessMode = "installed_teams"
+	None           SecurityProfileTeamsChannelAccessMode = "none"
+	Specific       SecurityProfileTeamsChannelAccessMode = "specific"
+)
+
+// Defines values for SecurityProfileUpdateRequestEnforcementLevel.
+const (
+	SecurityProfileUpdateRequestEnforcementLevelMandatory   SecurityProfileUpdateRequestEnforcementLevel = "mandatory"
+	SecurityProfileUpdateRequestEnforcementLevelRecommended SecurityProfileUpdateRequestEnforcementLevel = "recommended"
+)
+
+// Defines values for SecurityProfileUpdateRequestGitAccessLevel.
+const (
+	SecurityProfileUpdateRequestGitAccessLevelReadOnly  SecurityProfileUpdateRequestGitAccessLevel = "read_only"
+	SecurityProfileUpdateRequestGitAccessLevelReadWrite SecurityProfileUpdateRequestGitAccessLevel = "read_write"
+)
+
+// Defines values for SecurityProfileUpdateRequestSlackDmScope.
+const (
+	SecurityProfileUpdateRequestSlackDmScopeDisabled   SecurityProfileUpdateRequestSlackDmScope = "disabled"
+	SecurityProfileUpdateRequestSlackDmScopeOrgMembers SecurityProfileUpdateRequestSlackDmScope = "org_members"
+	SecurityProfileUpdateRequestSlackDmScopeWorkspace  SecurityProfileUpdateRequestSlackDmScope = "workspace"
+)
+
+// Defines values for SecurityProfileUpdateRequestTeamsDmScope.
+const (
+	SecurityProfileUpdateRequestTeamsDmScopeDisabled       SecurityProfileUpdateRequestTeamsDmScope = "disabled"
+	SecurityProfileUpdateRequestTeamsDmScopeInstalledUsers SecurityProfileUpdateRequestTeamsDmScope = "installed_users"
+)
+
+// Defines values for SecurityProfileUpdateRequestTeamsGroupChatScope.
+const (
+	SecurityProfileUpdateRequestTeamsGroupChatScopeDisabled   SecurityProfileUpdateRequestTeamsGroupChatScope = "disabled"
+	SecurityProfileUpdateRequestTeamsGroupChatScopeOriginChat SecurityProfileUpdateRequestTeamsGroupChatScope = "origin_chat"
+)
+
 // Defines values for UpdateOrgBlueprintBodySource.
 const (
 	Database UpdateOrgBlueprintBodySource = "database"
@@ -771,8 +953,8 @@ const (
 
 // Defines values for HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessType.
 const (
-	Enterprise HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessType = "enterprise"
-	Org        HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessType = "org"
+	HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessTypeEnterprise HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessType = "enterprise"
+	HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessTypeOrg        HandleListNotesV3EnterpriseKnowledgeNotesGetParamsAccessType = "org"
 )
 
 // Defines values for HandleListAutomationsV3OrganizationsOrgIDAutomationsGetParamsAgentTypes.
@@ -1459,6 +1641,9 @@ type AutomationSessionNotificationsConfig struct {
 // AutomationSessionSettingsInput Applied to every session this automation spawns (including monitor
 // sessions).
 type AutomationSessionSettingsInput struct {
+	// BillingTagID Billing tag inherited by sessions started by this automation. On update, omit this member to preserve the stored tag or send null to clear it. Setting, changing, or clearing a billing tag requires the ManageSessionGroups permission.
+	BillingTagID nullable.Nullable[string] `json:"billing_tag_id,omitempty"`
+
 	// DevinMode null = org default. One of normal, fast, lite, ultra, fusion, or a research preview the organization can use (see schemas.available_devin_modes). Research previews require fallback_devin_mode; a stored preview the organization can no longer use stays stored (unrelated edits preserve it) and its sessions start on fallback_devin_mode.
 	DevinMode nullable.Nullable[string] `json:"devin_mode,omitempty"`
 
@@ -1473,6 +1658,9 @@ type AutomationSessionSettingsInputFallbackDevinMode string
 // AutomationSessionSettingsOutput Applied to every session this automation spawns (including monitor
 // sessions).
 type AutomationSessionSettingsOutput struct {
+	// BillingTagID Billing tag inherited by sessions started by this automation. On update, omit this member to preserve the stored tag or send null to clear it. Setting, changing, or clearing a billing tag requires the ManageSessionGroups permission.
+	BillingTagID nullable.Nullable[string] `json:"billing_tag_id,omitempty"`
+
 	// DevinMode null = org default. One of normal, fast, lite, ultra, fusion, or a research preview the organization can use (see schemas.available_devin_modes). Research previews require fallback_devin_mode; a stored preview the organization can no longer use stays stored (unrelated edits preserve it) and its sessions start on fallback_devin_mode.
 	DevinMode nullable.Nullable[string] `json:"devin_mode,omitempty"`
 
@@ -1518,11 +1706,14 @@ type AutomationSlackMonitorConfig struct {
 
 // AutomationSlackNotification defines model for AutomationSlackNotification.
 type AutomationSlackNotification struct {
-	ChannelID string                          `json:"channel_id"`
-	When      AutomationSlackNotificationWhen `json:"when"`
+	// ChannelID Slack channel ID for a channel Devin is a member of. Automation dispatch status pings are posted there.
+	ChannelID string `json:"channel_id"`
+
+	// When Which automation dispatch outcomes send a status ping.
+	When AutomationSlackNotificationWhen `json:"when"`
 }
 
-// AutomationSlackNotificationWhen defines model for AutomationSlackNotification.When.
+// AutomationSlackNotificationWhen Which automation dispatch outcomes send a status ping.
 type AutomationSlackNotificationWhen string
 
 // AutomationStartSessionActionInput defines model for AutomationStartSessionAction-Input.
@@ -1874,6 +2065,95 @@ type DefaultTagResponse struct {
 	DefaultTag nullable.Nullable[string] `json:"default_tag"`
 }
 
+// EnterpriseSecurityProfileDefaultSelection A two-state default: none (no default profile) or profile (pin
+// profile_id). There is no “inherit“ at the enterprise level — nothing
+// sits above the enterprise to inherit from.
+type EnterpriseSecurityProfileDefaultSelection struct {
+	// ProfileID Required when selection is 'profile'; must be omitted otherwise.
+	ProfileID nullable.Nullable[string]                          `json:"profile_id,omitempty"`
+	Selection EnterpriseSecurityProfileDefaultSelectionSelection `json:"selection"`
+}
+
+// EnterpriseSecurityProfileDefaultSelectionSelection defines model for EnterpriseSecurityProfileDefaultSelection.Selection.
+type EnterpriseSecurityProfileDefaultSelectionSelection string
+
+// EnterpriseSecurityProfileDefaultState Read view of the enterprise default binding.
+type EnterpriseSecurityProfileDefaultState struct {
+	ProfileID nullable.Nullable[string]                      `json:"profile_id,omitempty"`
+	Selection EnterpriseSecurityProfileDefaultStateSelection `json:"selection"`
+}
+
+// EnterpriseSecurityProfileDefaultStateSelection defines model for EnterpriseSecurityProfileDefaultState.Selection.
+type EnterpriseSecurityProfileDefaultStateSelection string
+
+// EnterpriseSecurityProfileResponse An enterprise-owned security profile, shared with every org in the
+// enterprise. The owning enterprise is implied by the caller's token.
+type EnterpriseSecurityProfileResponse struct {
+	CreatedAt int `json:"created_at"`
+
+	// DevinMcpReadOnly When true, sessions may only call read-only Devin MCP tools (no session creation, automation management, or other write operations).
+	DevinMcpReadOnly bool `json:"devin_mcp_read_only"`
+
+	// EnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
+	EnforcementLevel EnterpriseSecurityProfileResponseEnforcementLevel `json:"enforcement_level"`
+	GitAccessLevel   EnterpriseSecurityProfileResponseGitAccessLevel   `json:"git_access_level"`
+
+	// McpConfig null = this profile has no MCP opinion.
+	McpConfig nullable.Nullable[SecurityProfileMcpConfig] `json:"mcp_config,omitempty"`
+	Name      string                                      `json:"name"`
+
+	// NetPolicy null = this profile has no network opinion (it does NOT mean deny-all).
+	NetPolicy nullable.Nullable[SecurityProfileNetPolicy] `json:"net_policy,omitempty"`
+
+	// ProfileID The security profile's ID.
+	ProfileID string `json:"profile_id"`
+
+	// RemoveGithubCliToken When true, the GitHub CLI token is removed from the session's machine, preventing direct GitHub API access.
+	RemoveGithubCliToken bool `json:"remove_github_cli_token"`
+
+	// SlackChannelAccess Ceiling on the Slack channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Slack setting applies.
+	SlackChannelAccess nullable.Nullable[SecurityProfileSlackChannelAccess] `json:"slack_channel_access,omitempty"`
+
+	// SlackDmScope Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.
+	SlackDmScope nullable.Nullable[EnterpriseSecurityProfileResponseSlackDmScope] `json:"slack_dm_scope,omitempty"`
+
+	// TeamsChannelAccess Ceiling on the Microsoft Teams channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Teams Default Access applies.
+	TeamsChannelAccess nullable.Nullable[SecurityProfileTeamsChannelAccess] `json:"teams_channel_access,omitempty"`
+
+	// TeamsDmScope Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.
+	TeamsDmScope nullable.Nullable[EnterpriseSecurityProfileResponseTeamsDmScope] `json:"teams_dm_scope,omitempty"`
+
+	// TeamsGroupChatScope Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.
+	TeamsGroupChatScope nullable.Nullable[EnterpriseSecurityProfileResponseTeamsGroupChatScope] `json:"teams_group_chat_scope,omitempty"`
+	UpdatedAt           int                                                                     `json:"updated_at"`
+}
+
+// EnterpriseSecurityProfileResponseEnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
+type EnterpriseSecurityProfileResponseEnforcementLevel string
+
+// EnterpriseSecurityProfileResponseGitAccessLevel defines model for EnterpriseSecurityProfileResponse.GitAccessLevel.
+type EnterpriseSecurityProfileResponseGitAccessLevel string
+
+// EnterpriseSecurityProfileResponseSlackDmScope Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.
+type EnterpriseSecurityProfileResponseSlackDmScope string
+
+// EnterpriseSecurityProfileResponseTeamsDmScope Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.
+type EnterpriseSecurityProfileResponseTeamsDmScope string
+
+// EnterpriseSecurityProfileResponseTeamsGroupChatScope Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.
+type EnterpriseSecurityProfileResponseTeamsGroupChatScope string
+
+// EnterpriseSecurityProfileSettingsResponse defines model for EnterpriseSecurityProfileSettingsResponse.
+type EnterpriseSecurityProfileSettingsResponse struct {
+	// Default Read view of the enterprise default binding.
+	Default EnterpriseSecurityProfileDefaultState `json:"default"`
+}
+
+// EnterpriseSecurityProfileSettingsUpdateRequest PATCH semantics: omitted fields are left unchanged.
+type EnterpriseSecurityProfileSettingsUpdateRequest struct {
+	Default nullable.Nullable[EnterpriseSecurityProfileDefaultSelection] `json:"default,omitempty"`
+}
+
 // EnterpriseUser defines model for EnterpriseUser.
 type EnterpriseUser struct {
 	Email nullable.Nullable[string] `json:"email"`
@@ -2186,10 +2466,10 @@ type OncallResponderResponse struct {
 	// SlackReplyAccess Who may reply into existing triage sessions from Slack threads: devin_users, slack_users (the organization's connected Slack workspaces), or external_slack_users (also Slack Connect users).
 	SlackReplyAccess *OncallResponderResponseSlackReplyAccess `json:"slack_reply_access,omitempty"`
 
-	// Source Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira or pylon.
+	// Source Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.
 	Source *OncallResponderResponseSource `json:"source,omitempty"`
 
-	// SourceChannelID First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira or Pylon responders.
+	// SourceChannelID First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon or incident.io responders.
 	SourceChannelID string `json:"source_channel_id"`
 
 	// TeamID Slack workspace id, or the Microsoft Teams team id of source_channel_id for Teams responders.
@@ -2202,7 +2482,7 @@ type OncallResponderResponse struct {
 	// TriageIssueType What the responder triages: alerts or bugs (see OncallResponderCreateRequest.triage_issue_type). Null for a legacy responder created without one.
 	TriageIssueType nullable.Nullable[OncallResponderResponseTriageIssueType] `json:"triage_issue_type,omitempty"`
 
-	// Triggers Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.
+	// Triggers Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.
 	Triggers  []OncallTriggerResponse `json:"triggers"`
 	UpdatedAt nullable.Nullable[int]  `json:"updated_at,omitempty"`
 
@@ -2218,7 +2498,7 @@ type OncallResponderResponse_RunAs struct {
 // OncallResponderResponseSlackReplyAccess Who may reply into existing triage sessions from Slack threads: devin_users, slack_users (the organization's connected Slack workspaces), or external_slack_users (also Slack Connect users).
 type OncallResponderResponseSlackReplyAccess string
 
-// OncallResponderResponseSource Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira or pylon.
+// OncallResponderResponseSource Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.
 type OncallResponderResponseSource string
 
 // OncallResponderResponseTeamsReplyAccess Teams responders: who may reply into existing triage sessions from Teams threads: devin_users (linked Devin accounts only) or teams_users (anyone in the organization's connected Microsoft tenant; the default).
@@ -2286,6 +2566,9 @@ type OncallSchemasResponse struct {
 	// DefaultRunbook Runbook applied when a responder's runbook is blank.
 	DefaultRunbook string `json:"default_runbook"`
 
+	// IncidentIoConnected Whether incident.io responders (incident_io:alert_* triggers) are available: the account has an incident.io connection and the feature is enabled.
+	IncidentIoConnected *bool `json:"incident_io_connected,omitempty"`
+
 	// JiraConnected Whether Jira responders (jira:* issue triggers) are available: the account has a Jira connection and the feature is enabled.
 	JiraConnected *bool `json:"jira_connected,omitempty"`
 
@@ -2304,7 +2587,7 @@ type OncallSchemasResponse struct {
 	// SlackConnected Whether the organization has a Slack connection.
 	SlackConnected bool `json:"slack_connected"`
 
-	// Sources Event source -> event name -> schema. 'pagerduty' is present only when pagerduty_connection_id is set; 'webhook' only when webhook_responders_enabled is true; 'teams' only when teams_connected is true; 'linear' / 'jira' / 'pylon' only when linear_connected / jira_connected / pylon_connected is true.
+	// Sources Event source -> event name -> schema. 'pagerduty' is present only when pagerduty_connection_id is set; 'webhook' only when webhook_responders_enabled is true; 'teams' only when teams_connected is true; 'linear' / 'jira' / 'pylon' / 'incident_io' only when linear_connected / jira_connected / pylon_connected / incident_io_connected is true.
 	Sources map[string]map[string]OncallEventSchemaResponse `json:"sources"`
 
 	// TeamsConnected Whether Microsoft Teams responders are available: the organization has a Teams connection and the feature is enabled. Teams does not count toward the Slack connection incidents require.
@@ -2416,7 +2699,7 @@ type OncallToolsPatchTeamsDmScope string
 
 // OncallTriggerRequest defines model for OncallTriggerRequest.
 type OncallTriggerRequest struct {
-	// Conditions Automation-style DNF filter over the event. Every Slack AND group requires a channel restriction or at least one completed filter. is_thread_reply alone does not count. For pagerduty:* triggers the filter is optional (e.g. incident.service / incident.priority). Every teams:message AND group needs team_id eq and channel_id eq/in.
+	// Conditions Automation-style DNF filter over the event. Every Slack AND group requires a channel restriction or at least one completed filter. is_thread_reply alone does not count, and is kept only on slack:usergroup_mentioned triggers (is_thread_reply eq true also matches group mentions in thread replies). For pagerduty:* triggers the filter is optional (e.g. incident.service / incident.priority). Every teams:message AND group needs team_id eq and channel_id eq/in.
 	Conditions nullable.Nullable[AutomationConditionsInput] `json:"conditions,omitempty"`
 
 	// EventType Trigger event type: 'slack:message', 'slack:usergroup_mentioned' or 'slack:app_mentioned' (the run-as service user's own Slack app), a 'pagerduty:incident_*' event (requires pagerduty_connection_id), 'teams:message', or 'webhook:incoming' (exactly one, no conditions; the response's webhook field carries the inbox URL and, on create, the one-time secret), or 'webhook:managed' (exactly one, with managed_webhook_id). All of a responder's triggers use one provider. Use schedule:recurring with an rrule condition for a scheduled responder.
@@ -2527,6 +2810,19 @@ type PaginatedResponseBuild struct {
 	// HasNextPage Whether there are more items available after this page.
 	HasNextPage *bool   `json:"has_next_page,omitempty"`
 	Items       []Build `json:"items"`
+
+	// Total Optional total count (can be omitted for performance).
+	Total nullable.Nullable[int] `json:"total,omitempty"`
+}
+
+// PaginatedResponseEnterpriseSecurityProfileResponse defines model for PaginatedResponse_EnterpriseSecurityProfileResponse_.
+type PaginatedResponseEnterpriseSecurityProfileResponse struct {
+	// EndCursor Cursor to fetch the next page, or None if this is the last page.
+	EndCursor nullable.Nullable[string] `json:"end_cursor,omitempty"`
+
+	// HasNextPage Whether there are more items available after this page.
+	HasNextPage *bool                               `json:"has_next_page,omitempty"`
+	Items       []EnterpriseSecurityProfileResponse `json:"items"`
 
 	// Total Optional total count (can be omitted for performance).
 	Total nullable.Nullable[int] `json:"total,omitempty"`
@@ -2740,6 +3036,19 @@ type PaginatedResponseSecretResponse struct {
 	Total nullable.Nullable[int] `json:"total,omitempty"`
 }
 
+// PaginatedResponseSecurityProfileResponse defines model for PaginatedResponse_SecurityProfileResponse_.
+type PaginatedResponseSecurityProfileResponse struct {
+	// EndCursor Cursor to fetch the next page, or None if this is the last page.
+	EndCursor nullable.Nullable[string] `json:"end_cursor,omitempty"`
+
+	// HasNextPage Whether there are more items available after this page.
+	HasNextPage *bool                     `json:"has_next_page,omitempty"`
+	Items       []SecurityProfileResponse `json:"items"`
+
+	// Total Optional total count (can be omitted for performance).
+	Total nullable.Nullable[int] `json:"total,omitempty"`
+}
+
 // PaginatedResponseServiceUser defines model for PaginatedResponse_ServiceUser_.
 type PaginatedResponseServiceUser struct {
 	// EndCursor Cursor to fetch the next page, or None if this is the last page.
@@ -2901,9 +3210,11 @@ type RepositoryResponse struct {
 
 // Role defines model for Role.
 type Role struct {
-	RoleID   string       `json:"role_id"`
-	RoleName string       `json:"role_name"`
-	RoleType RoleRoleType `json:"role_type"`
+	// IsDefault Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.
+	IsDefault *bool        `json:"is_default,omitempty"`
+	RoleID    string       `json:"role_id"`
+	RoleName  string       `json:"role_name"`
+	RoleType  RoleRoleType `json:"role_type"`
 }
 
 // RoleRoleType defines model for Role.RoleType.
@@ -2917,6 +3228,9 @@ type RoleAssignment struct {
 
 // RoleDetailResponse defines model for RoleDetailResponse.
 type RoleDetailResponse struct {
+	// IsDefault Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.
+	IsDefault *bool `json:"is_default,omitempty"`
+
 	// Permissions List of permission identifiers granted to this role.
 	Permissions *[]string                  `json:"permissions,omitempty"`
 	RoleID      string                     `json:"role_id"`
@@ -3080,6 +3394,259 @@ type SecretResponseAccessType string
 
 // SecretResponseSecretType defines model for SecretResponse.SecretType.
 type SecretResponseSecretType string
+
+// SecurityProfileCreateRequest defines model for SecurityProfileCreateRequest.
+type SecurityProfileCreateRequest struct {
+	DevinMcpReadOnly *bool                                         `json:"devin_mcp_read_only,omitempty"`
+	EnforcementLevel *SecurityProfileCreateRequestEnforcementLevel `json:"enforcement_level,omitempty"`
+	GitAccessLevel   *SecurityProfileCreateRequestGitAccessLevel   `json:"git_access_level,omitempty"`
+	McpConfig        nullable.Nullable[SecurityProfileMcpConfig]   `json:"mcp_config,omitempty"`
+	Name             string                                        `json:"name"`
+
+	// NetPolicy Omitted = an allow list containing only the git integration host (the same default the Security Profiles UI starts from); explicit null = this profile has no network opinion (it does NOT mean deny-all). Because the default allow list does not include api.github.com, a request with remove_github_cli_token=false must supply net_policy explicitly (or null).
+	NetPolicy            nullable.Nullable[SecurityProfileNetPolicy] `json:"net_policy,omitempty"`
+	RemoveGithubCliToken *bool                                       `json:"remove_github_cli_token,omitempty"`
+
+	// SlackChannelAccess Omitted or null = this profile has no Slack channel opinion (the organization's Slack setting applies).
+	SlackChannelAccess nullable.Nullable[SecurityProfileSlackChannelAccess] `json:"slack_channel_access,omitempty"`
+
+	// SlackDmScope Omitted or null = this profile has no Slack DM opinion (the organization's Slack setting applies).
+	SlackDmScope nullable.Nullable[SecurityProfileCreateRequestSlackDmScope] `json:"slack_dm_scope,omitempty"`
+
+	// TeamsChannelAccess Omitted or null = this profile has no Teams channel opinion (the organization's Teams Default Access applies).
+	TeamsChannelAccess nullable.Nullable[SecurityProfileTeamsChannelAccess] `json:"teams_channel_access,omitempty"`
+
+	// TeamsDmScope Omitted or null = this profile has no Teams DM opinion (the organization's Teams Default Access applies).
+	TeamsDmScope nullable.Nullable[SecurityProfileCreateRequestTeamsDmScope] `json:"teams_dm_scope,omitempty"`
+
+	// TeamsGroupChatScope Omitted or null = this profile has no Teams group-chat opinion (derived from the organization's Teams Default Access like DMs).
+	TeamsGroupChatScope nullable.Nullable[SecurityProfileCreateRequestTeamsGroupChatScope] `json:"teams_group_chat_scope,omitempty"`
+}
+
+// SecurityProfileCreateRequestEnforcementLevel defines model for SecurityProfileCreateRequest.EnforcementLevel.
+type SecurityProfileCreateRequestEnforcementLevel string
+
+// SecurityProfileCreateRequestGitAccessLevel defines model for SecurityProfileCreateRequest.GitAccessLevel.
+type SecurityProfileCreateRequestGitAccessLevel string
+
+// SecurityProfileCreateRequestSlackDmScope Omitted or null = this profile has no Slack DM opinion (the organization's Slack setting applies).
+type SecurityProfileCreateRequestSlackDmScope string
+
+// SecurityProfileCreateRequestTeamsDmScope Omitted or null = this profile has no Teams DM opinion (the organization's Teams Default Access applies).
+type SecurityProfileCreateRequestTeamsDmScope string
+
+// SecurityProfileCreateRequestTeamsGroupChatScope Omitted or null = this profile has no Teams group-chat opinion (derived from the organization's Teams Default Access like DMs).
+type SecurityProfileCreateRequestTeamsGroupChatScope string
+
+// SecurityProfileDefaultSelection A tri-state default: inherit (no binding of its own — fall through to
+// the ancestor's default), none (explicit opt-out: no profile, even when an
+// ancestor has a recommended default), or profile (pin profile_id).
+//
+// An opt-out cannot escape a mandatory ancestor profile: it is stored
+// faithfully but has no effect while the mandatory profile exists.
+type SecurityProfileDefaultSelection struct {
+	// ProfileID Required when selection is 'profile'; must be omitted otherwise.
+	ProfileID nullable.Nullable[string]                `json:"profile_id,omitempty"`
+	Selection SecurityProfileDefaultSelectionSelection `json:"selection"`
+}
+
+// SecurityProfileDefaultSelectionSelection defines model for SecurityProfileDefaultSelection.Selection.
+type SecurityProfileDefaultSelectionSelection string
+
+// SecurityProfileDefaultState Read view of one stored default binding.
+type SecurityProfileDefaultState struct {
+	ProfileID nullable.Nullable[string] `json:"profile_id,omitempty"`
+
+	// ProfileScope Owning scope of the pinned profile. Set only when selection is 'profile'; an org default may pin an enterprise-shared profile.
+	ProfileScope nullable.Nullable[SecurityProfileDefaultStateProfileScope] `json:"profile_scope,omitempty"`
+	Selection    SecurityProfileDefaultStateSelection                       `json:"selection"`
+}
+
+// SecurityProfileDefaultStateProfileScope Owning scope of the pinned profile. Set only when selection is 'profile'; an org default may pin an enterprise-shared profile.
+type SecurityProfileDefaultStateProfileScope string
+
+// SecurityProfileDefaultStateSelection defines model for SecurityProfileDefaultState.Selection.
+type SecurityProfileDefaultStateSelection string
+
+// SecurityProfileHostnameDestination defines model for SecurityProfileHostnameDestination.
+type SecurityProfileHostnameDestination struct {
+	Hostname string `json:"hostname"`
+}
+
+// SecurityProfileIpv4Destination defines model for SecurityProfileIpv4Destination.
+type SecurityProfileIpv4Destination struct {
+	Ipv4 string `json:"ipv4"`
+}
+
+// SecurityProfileIpv6Destination defines model for SecurityProfileIpv6Destination.
+type SecurityProfileIpv6Destination struct {
+	Ipv6 string `json:"ipv6"`
+}
+
+// SecurityProfileMcpConfig defines model for SecurityProfileMcpConfig.
+type SecurityProfileMcpConfig struct {
+	// Servers MCP servers sessions governed by this profile may use, keyed by slug: a marketplace slug (the slug field of the mcp-servers resource, e.g. 'github', 'notion') or an installation's slug. When a custom installation shares a slug with a marketplace server, the custom installation wins.
+	Servers []string `json:"servers"`
+}
+
+// SecurityProfileNetPolicy defines model for SecurityProfileNetPolicy.
+type SecurityProfileNetPolicy struct {
+	// Allow Allowed destinations; anything not listed is blocked. Hostname entries support wildcards (e.g. *.github.com). An empty list is a valid deny-all policy.
+	Allow []SecurityProfileNetPolicy_Allow_Item `json:"allow"`
+}
+
+// SecurityProfileNetPolicy_Allow_Item defines model for SecurityProfileNetPolicy.allow.Item.
+type SecurityProfileNetPolicy_Allow_Item struct {
+	union json.RawMessage
+}
+
+// SecurityProfileResponse An organization-owned security profile.
+type SecurityProfileResponse struct {
+	CreatedAt int `json:"created_at"`
+
+	// DevinMcpReadOnly When true, sessions may only call read-only Devin MCP tools (no session creation, automation management, or other write operations).
+	DevinMcpReadOnly bool `json:"devin_mcp_read_only"`
+
+	// EnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
+	EnforcementLevel SecurityProfileResponseEnforcementLevel `json:"enforcement_level"`
+	GitAccessLevel   SecurityProfileResponseGitAccessLevel   `json:"git_access_level"`
+
+	// McpConfig null = this profile has no MCP opinion.
+	McpConfig nullable.Nullable[SecurityProfileMcpConfig] `json:"mcp_config,omitempty"`
+	Name      string                                      `json:"name"`
+
+	// NetPolicy null = this profile has no network opinion (it does NOT mean deny-all).
+	NetPolicy nullable.Nullable[SecurityProfileNetPolicy] `json:"net_policy,omitempty"`
+	OrgID     string                                      `json:"org_id"`
+
+	// ProfileID The security profile's ID.
+	ProfileID string `json:"profile_id"`
+
+	// RemoveGithubCliToken When true, the GitHub CLI token is removed from the session's machine, preventing direct GitHub API access.
+	RemoveGithubCliToken bool `json:"remove_github_cli_token"`
+
+	// SlackChannelAccess Ceiling on the Slack channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Slack setting applies.
+	SlackChannelAccess nullable.Nullable[SecurityProfileSlackChannelAccess] `json:"slack_channel_access,omitempty"`
+
+	// SlackDmScope Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.
+	SlackDmScope nullable.Nullable[SecurityProfileResponseSlackDmScope] `json:"slack_dm_scope,omitempty"`
+
+	// TeamsChannelAccess Ceiling on the Microsoft Teams channels sessions governed by this profile may read and post in. null = this profile has no opinion and the organization's Teams Default Access applies.
+	TeamsChannelAccess nullable.Nullable[SecurityProfileTeamsChannelAccess] `json:"teams_channel_access,omitempty"`
+
+	// TeamsDmScope Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.
+	TeamsDmScope nullable.Nullable[SecurityProfileResponseTeamsDmScope] `json:"teams_dm_scope,omitempty"`
+
+	// TeamsGroupChatScope Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.
+	TeamsGroupChatScope nullable.Nullable[SecurityProfileResponseTeamsGroupChatScope] `json:"teams_group_chat_scope,omitempty"`
+	UpdatedAt           int                                                           `json:"updated_at"`
+}
+
+// SecurityProfileResponseEnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
+type SecurityProfileResponseEnforcementLevel string
+
+// SecurityProfileResponseGitAccessLevel defines model for SecurityProfileResponse.GitAccessLevel.
+type SecurityProfileResponseGitAccessLevel string
+
+// SecurityProfileResponseSlackDmScope Ceiling on who may DM Devin in Slack under this profile. null = this profile has no opinion and the organization's Slack setting applies. 'workspace' is narrowed to 'org_members' for enterprise accounts.
+type SecurityProfileResponseSlackDmScope string
+
+// SecurityProfileResponseTeamsDmScope Ceiling on who Devin may DM in Microsoft Teams under this profile. null = this profile has no opinion and the organization's Teams Default Access applies.
+type SecurityProfileResponseTeamsDmScope string
+
+// SecurityProfileResponseTeamsGroupChatScope Ceiling on which Teams group chats Devin may read under this profile; `origin_chat` = only the group chat the session was started from; null = no opinion, derived from the org's Teams Default Access like DMs.
+type SecurityProfileResponseTeamsGroupChatScope string
+
+// SecurityProfileSettingsResponse defines model for SecurityProfileSettingsResponse.
+type SecurityProfileSettingsResponse struct {
+	// AutomationsDefault Read view of one stored default binding.
+	AutomationsDefault SecurityProfileDefaultState `json:"automations_default"`
+
+	// Default Read view of one stored default binding.
+	Default SecurityProfileDefaultState `json:"default"`
+}
+
+// SecurityProfileSettingsUpdateRequest PATCH semantics: omitted fields are left unchanged.
+type SecurityProfileSettingsUpdateRequest struct {
+	AutomationsDefault nullable.Nullable[SecurityProfileDefaultSelection] `json:"automations_default,omitempty"`
+	Default            nullable.Nullable[SecurityProfileDefaultSelection] `json:"default,omitempty"`
+}
+
+// SecurityProfileSlackChannel defines model for SecurityProfileSlackChannel.
+type SecurityProfileSlackChannel struct {
+	// ChannelID Slack channel ID.
+	ChannelID string `json:"channel_id"`
+
+	// TeamID Slack workspace (team) ID.
+	TeamID string `json:"team_id"`
+}
+
+// SecurityProfileSlackChannelAccess defines model for SecurityProfileSlackChannelAccess.
+type SecurityProfileSlackChannelAccess struct {
+	// Channels Channels allowed when mode is 'specific'; ignored (and returned empty) for the other modes.
+	Channels *[]SecurityProfileSlackChannel `json:"channels,omitempty"`
+
+	// Mode none = sessions may not read or post in any channel; specific = only the listed channels; all_public = any public channel the Slack app is a member of.
+	Mode SecurityProfileSlackChannelAccessMode `json:"mode"`
+}
+
+// SecurityProfileSlackChannelAccessMode none = sessions may not read or post in any channel; specific = only the listed channels; all_public = any public channel the Slack app is a member of.
+type SecurityProfileSlackChannelAccessMode string
+
+// SecurityProfileTeamsChannel defines model for SecurityProfileTeamsChannel.
+type SecurityProfileTeamsChannel struct {
+	// ChannelID Teams channel ID ('19:...@thread.tacv2').
+	ChannelID string `json:"channel_id"`
+
+	// TeamID Entra group ID of the Microsoft Teams team.
+	TeamID string `json:"team_id"`
+}
+
+// SecurityProfileTeamsChannelAccess defines model for SecurityProfileTeamsChannelAccess.
+type SecurityProfileTeamsChannelAccess struct {
+	// Channels Channels allowed when mode is 'specific'; ignored (and returned empty) for the other modes.
+	Channels *[]SecurityProfileTeamsChannel `json:"channels,omitempty"`
+
+	// Mode none = sessions may not read or post in any channel; specific = only the listed channels; installed_teams = any channel of a team the Devin app is installed in.
+	Mode SecurityProfileTeamsChannelAccessMode `json:"mode"`
+}
+
+// SecurityProfileTeamsChannelAccessMode none = sessions may not read or post in any channel; specific = only the listed channels; installed_teams = any channel of a team the Devin app is installed in.
+type SecurityProfileTeamsChannelAccessMode string
+
+// SecurityProfileUpdateRequest PATCH semantics: omitted fields are left unchanged; explicit null
+// clears the nullable fields (net_policy, mcp_config, slack_channel_access,
+// slack_dm_scope, teams_channel_access, teams_dm_scope,
+// teams_group_chat_scope) and is rejected for the others.
+type SecurityProfileUpdateRequest struct {
+	DevinMcpReadOnly     nullable.Nullable[bool]                                            `json:"devin_mcp_read_only,omitempty"`
+	EnforcementLevel     nullable.Nullable[SecurityProfileUpdateRequestEnforcementLevel]    `json:"enforcement_level,omitempty"`
+	GitAccessLevel       nullable.Nullable[SecurityProfileUpdateRequestGitAccessLevel]      `json:"git_access_level,omitempty"`
+	McpConfig            nullable.Nullable[SecurityProfileMcpConfig]                        `json:"mcp_config,omitempty"`
+	Name                 nullable.Nullable[string]                                          `json:"name,omitempty"`
+	NetPolicy            nullable.Nullable[SecurityProfileNetPolicy]                        `json:"net_policy,omitempty"`
+	RemoveGithubCliToken nullable.Nullable[bool]                                            `json:"remove_github_cli_token,omitempty"`
+	SlackChannelAccess   nullable.Nullable[SecurityProfileSlackChannelAccess]               `json:"slack_channel_access,omitempty"`
+	SlackDmScope         nullable.Nullable[SecurityProfileUpdateRequestSlackDmScope]        `json:"slack_dm_scope,omitempty"`
+	TeamsChannelAccess   nullable.Nullable[SecurityProfileTeamsChannelAccess]               `json:"teams_channel_access,omitempty"`
+	TeamsDmScope         nullable.Nullable[SecurityProfileUpdateRequestTeamsDmScope]        `json:"teams_dm_scope,omitempty"`
+	TeamsGroupChatScope  nullable.Nullable[SecurityProfileUpdateRequestTeamsGroupChatScope] `json:"teams_group_chat_scope,omitempty"`
+}
+
+// SecurityProfileUpdateRequestEnforcementLevel defines model for SecurityProfileUpdateRequest.EnforcementLevel.
+type SecurityProfileUpdateRequestEnforcementLevel string
+
+// SecurityProfileUpdateRequestGitAccessLevel defines model for SecurityProfileUpdateRequest.GitAccessLevel.
+type SecurityProfileUpdateRequestGitAccessLevel string
+
+// SecurityProfileUpdateRequestSlackDmScope defines model for SecurityProfileUpdateRequest.SlackDmScope.
+type SecurityProfileUpdateRequestSlackDmScope string
+
+// SecurityProfileUpdateRequestTeamsDmScope defines model for SecurityProfileUpdateRequest.TeamsDmScope.
+type SecurityProfileUpdateRequestTeamsDmScope string
+
+// SecurityProfileUpdateRequestTeamsGroupChatScope defines model for SecurityProfileUpdateRequest.TeamsGroupChatScope.
+type SecurityProfileUpdateRequestTeamsGroupChatScope string
 
 // ServiceUser defines model for ServiceUser.
 type ServiceUser struct {
@@ -3434,6 +4001,12 @@ type ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParams struct {
 // ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus defines parameters for ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGet.
 type ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus string
 
+// HandleListSecurityProfilesV3Beta1EnterpriseSecurityProfilesGetParams defines parameters for HandleListSecurityProfilesV3Beta1EnterpriseSecurityProfilesGet.
+type HandleListSecurityProfilesV3Beta1EnterpriseSecurityProfilesGetParams struct {
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+	First *int    `form:"first,omitempty" json:"first,omitempty"`
+}
+
 // HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParams defines parameters for HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGet.
 type HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParams struct {
 	Status *HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParamsStatus `form:"status,omitempty" json:"status,omitempty"`
@@ -3441,6 +4014,12 @@ type HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKe
 
 // HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParamsStatus defines parameters for HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGet.
 type HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParamsStatus string
+
+// HandleListSecurityProfilesV3Beta1OrganizationsOrgIDSecurityProfilesGetParams defines parameters for HandleListSecurityProfilesV3Beta1OrganizationsOrgIDSecurityProfilesGet.
+type HandleListSecurityProfilesV3Beta1OrganizationsOrgIDSecurityProfilesGetParams struct {
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+	First *int    `form:"first,omitempty" json:"first,omitempty"`
+}
 
 // HandleSetOrgDevinAcuLimitV3EnterpriseConsumptionAcuLimitsDevinOrganizationsOrgIDPutJSONRequestBody defines body for HandleSetOrgDevinAcuLimitV3EnterpriseConsumptionAcuLimitsDevinOrganizationsOrgIDPut for application/json ContentType.
 type HandleSetOrgDevinAcuLimitV3EnterpriseConsumptionAcuLimitsDevinOrganizationsOrgIDPutJSONRequestBody = UpdateACULimitRequest
@@ -3595,11 +4174,29 @@ type TriggerOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsPostJSONRequestBody =
 // PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPostJSONRequestBody defines body for PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPost for application/json ContentType.
 type PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPostJSONRequestBody = PinBuildBody
 
+// HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatchJSONRequestBody defines body for HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatch for application/json ContentType.
+type HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatchJSONRequestBody = EnterpriseSecurityProfileSettingsUpdateRequest
+
+// HandleCreateSecurityProfileV3Beta1EnterpriseSecurityProfilesPostJSONRequestBody defines body for HandleCreateSecurityProfileV3Beta1EnterpriseSecurityProfilesPost for application/json ContentType.
+type HandleCreateSecurityProfileV3Beta1EnterpriseSecurityProfilesPostJSONRequestBody = SecurityProfileCreateRequest
+
+// HandleUpdateSecurityProfileV3Beta1EnterpriseSecurityProfilesProfileIDPatchJSONRequestBody defines body for HandleUpdateSecurityProfileV3Beta1EnterpriseSecurityProfilesProfileIDPatch for application/json ContentType.
+type HandleUpdateSecurityProfileV3Beta1EnterpriseSecurityProfilesProfileIDPatchJSONRequestBody = SecurityProfileUpdateRequest
+
 // HandleCreateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysPostJSONRequestBody defines body for HandleCreateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysPost for application/json ContentType.
 type HandleCreateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysPostJSONRequestBody = CreateAPIKeyRequest
 
 // HandleRotateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysAPIKeyIDRotatePostJSONRequestBody defines body for HandleRotateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysAPIKeyIDRotatePost for application/json ContentType.
 type HandleRotateServiceUserAPIKeyV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysAPIKeyIDRotatePostJSONRequestBody = RotateAPIKeyRequest
+
+// HandleUpdateSecurityProfileSettingsV3Beta1OrganizationsOrgIDSecurityProfileSettingsPatchJSONRequestBody defines body for HandleUpdateSecurityProfileSettingsV3Beta1OrganizationsOrgIDSecurityProfileSettingsPatch for application/json ContentType.
+type HandleUpdateSecurityProfileSettingsV3Beta1OrganizationsOrgIDSecurityProfileSettingsPatchJSONRequestBody = SecurityProfileSettingsUpdateRequest
+
+// HandleCreateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesPostJSONRequestBody defines body for HandleCreateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesPost for application/json ContentType.
+type HandleCreateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesPostJSONRequestBody = SecurityProfileCreateRequest
+
+// HandleUpdateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesProfileIDPatchJSONRequestBody defines body for HandleUpdateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesProfileIDPatch for application/json ContentType.
+type HandleUpdateSecurityProfileV3Beta1OrganizationsOrgIDSecurityProfilesProfileIDPatchJSONRequestBody = SecurityProfileUpdateRequest
 
 // AsAutomationComparisonConditionValue0 returns the union data inside the AutomationComparisonCondition_Value as a AutomationComparisonConditionValue0
 func (t AutomationComparisonCondition_Value) AsAutomationComparisonConditionValue0() (AutomationComparisonConditionValue0, error) {
@@ -4985,6 +5582,94 @@ func (t OncallResponderUpdateRequest_RunAs) MarshalJSON() ([]byte, error) {
 }
 
 func (t *OncallResponderUpdateRequest_RunAs) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSecurityProfileHostnameDestination returns the union data inside the SecurityProfileNetPolicy_Allow_Item as a SecurityProfileHostnameDestination
+func (t SecurityProfileNetPolicy_Allow_Item) AsSecurityProfileHostnameDestination() (SecurityProfileHostnameDestination, error) {
+	var body SecurityProfileHostnameDestination
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSecurityProfileHostnameDestination overwrites any union data inside the SecurityProfileNetPolicy_Allow_Item as the provided SecurityProfileHostnameDestination
+func (t *SecurityProfileNetPolicy_Allow_Item) FromSecurityProfileHostnameDestination(v SecurityProfileHostnameDestination) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSecurityProfileHostnameDestination performs a merge with any union data inside the SecurityProfileNetPolicy_Allow_Item, using the provided SecurityProfileHostnameDestination
+func (t *SecurityProfileNetPolicy_Allow_Item) MergeSecurityProfileHostnameDestination(v SecurityProfileHostnameDestination) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSecurityProfileIpv4Destination returns the union data inside the SecurityProfileNetPolicy_Allow_Item as a SecurityProfileIpv4Destination
+func (t SecurityProfileNetPolicy_Allow_Item) AsSecurityProfileIpv4Destination() (SecurityProfileIpv4Destination, error) {
+	var body SecurityProfileIpv4Destination
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSecurityProfileIpv4Destination overwrites any union data inside the SecurityProfileNetPolicy_Allow_Item as the provided SecurityProfileIpv4Destination
+func (t *SecurityProfileNetPolicy_Allow_Item) FromSecurityProfileIpv4Destination(v SecurityProfileIpv4Destination) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSecurityProfileIpv4Destination performs a merge with any union data inside the SecurityProfileNetPolicy_Allow_Item, using the provided SecurityProfileIpv4Destination
+func (t *SecurityProfileNetPolicy_Allow_Item) MergeSecurityProfileIpv4Destination(v SecurityProfileIpv4Destination) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSecurityProfileIpv6Destination returns the union data inside the SecurityProfileNetPolicy_Allow_Item as a SecurityProfileIpv6Destination
+func (t SecurityProfileNetPolicy_Allow_Item) AsSecurityProfileIpv6Destination() (SecurityProfileIpv6Destination, error) {
+	var body SecurityProfileIpv6Destination
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSecurityProfileIpv6Destination overwrites any union data inside the SecurityProfileNetPolicy_Allow_Item as the provided SecurityProfileIpv6Destination
+func (t *SecurityProfileNetPolicy_Allow_Item) FromSecurityProfileIpv6Destination(v SecurityProfileIpv6Destination) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSecurityProfileIpv6Destination performs a merge with any union data inside the SecurityProfileNetPolicy_Allow_Item, using the provided SecurityProfileIpv6Destination
+func (t *SecurityProfileNetPolicy_Allow_Item) MergeSecurityProfileIpv6Destination(v SecurityProfileIpv6Destination) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SecurityProfileNetPolicy_Allow_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SecurityProfileNetPolicy_Allow_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

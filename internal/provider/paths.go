@@ -116,6 +116,29 @@ func enterpriseServiceUserAPIKeyPath(serviceUserID, apiKeyID string) string {
 	return enterpriseServiceUserAPIKeysPath(serviceUserID) + "/" + url.PathEscape(apiKeyID)
 }
 
+// The security-profile endpoints are only served under v3beta1.
+const (
+	enterpriseSecurityProfilesPath        = "/v3beta1/enterprise/security-profiles"
+	enterpriseSecurityProfileSettingsPath = "/v3beta1/enterprise/security-profile-settings"
+	betaOrganizationsPath                 = "/v3beta1/organizations"
+)
+
+func enterpriseSecurityProfilePath(profileID string) string {
+	return enterpriseSecurityProfilesPath + "/" + url.PathEscape(profileID)
+}
+
+func orgSecurityProfilesPath(orgID string) string {
+	return betaOrganizationsPath + "/" + url.PathEscape(orgID) + "/security-profiles"
+}
+
+func orgSecurityProfilePath(orgID, profileID string) string {
+	return orgSecurityProfilesPath(orgID) + "/" + url.PathEscape(profileID)
+}
+
+func orgSecurityProfileSettingsPath(orgID string) string {
+	return betaOrganizationsPath + "/" + url.PathEscape(orgID) + "/security-profile-settings"
+}
+
 func orgMemberUserPath(orgID, userID string) string {
 	return organizationPath(orgID) + "/members/users/" + url.PathEscape(userID)
 }

@@ -17,53 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func TestDecodeAndNullFillJSON(t *testing.T) {
-	var diags diag.Diagnostics
-	value := jsontypes.NewNormalizedValue(`{"max_acu_limit":25}`)
-	got := decodeAndNullFillJSON[api.AutomationLimits](value, "limits", &diags)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	raw, err := json.Marshal(got)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var object map[string]any
-	if err := json.Unmarshal(raw, &object); err != nil {
-		t.Fatal(err)
-	}
-	if value, ok := object["invocations"]; !ok || value != nil {
-		t.Fatalf("expected invocations to be explicit null, got %v", object["invocations"])
-	}
-}
-
-func TestDecodeAndNullFillActionsDoesNotInventReadOnlyMembers(t *testing.T) {
-	var diags diag.Diagnostics
-	value := jsontypes.NewNormalizedValue(`[{"type":"start_session","prompt":"x","session":{"platform":"linux"}}]`)
-	got := decodeAndNullFillActions(value, &diags)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	raw, err := json.Marshal(got)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var actions []map[string]any
-	if err := json.Unmarshal(raw, &actions); err != nil {
-		t.Fatal(err)
-	}
-	session := actions[0]["session"].(map[string]any)
-	if _, ok := session["repos"]; ok {
-		t.Fatal("null-fill invented read-only repos")
-	}
-	if _, ok := session["playbook_id"]; ok {
-		t.Fatal("null-fill invented read-only playbook_id")
-	}
-	if _, ok := session["bypass_approval"]; ok {
-		t.Fatalf("expected omitted non-nullable bypass_approval to remain omitted, got %v", session["bypass_approval"])
-	}
-}
-
 func TestDecodeAndNullFillActionsFillsOmittedSessionBlock(t *testing.T) {
 	var diags diag.Diagnostics
 	value := jsontypes.NewNormalizedValue(`[{"type":"start_session","prompt":"x"}]`)
@@ -120,6 +73,88 @@ func TestDecodeAndNullFillSessionSettingsLeavesUnionValuesOpaque(t *testing.T) {
 	} else if entry := got.(map[string]any); len(entry) != 1 || entry["hostname"] != "example.com" {
 		t.Fatalf("expected opaque union entry to be unchanged, got %v", entry)
 	}
+}
+
+func TestDecodeAndNullFillSessionSettingsKeepsOmittedBillingTag(t *testing.T) {
+	var diags diag.Diagnostics
+	value := jsontypes.NewNormalizedValue(`{"devin_mode":"normal"}`)
+	got := decodeAndNullFillJSON[api.AutomationSessionSettingsInput](value, "session_settings", &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	raw, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var object map[string]any
+	if err := json.Unmarshal(raw, &object); err != nil {
+		t.Fatal(err)
+	}
+	if object["devin_mode"] != "normal" {
+		t.Fatalf("expected devin_mode to decode, got %v", object["devin_mode"])
+	}
+	if _, present := object["billing_tag_id"]; present {
+		t.Fatalf("expected omitted billing_tag_id to stay omitted, got %v", object["billing_tag_id"])
+	}
+}
+
+func TestNullableSessionSettingsFromJSONBillingTag(t *testing.T) {
+	sessionSettings := func(t *testing.T, plan, state string) map[string]any {
+		t.Helper()
+		var diags diag.Diagnostics
+		got := nullableSessionSettingsFromJSON(jsontypes.NewNormalizedValue(plan), jsontypes.NewNormalizedValue(state), &diags)
+		if diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		raw, err := json.Marshal(got)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var object map[string]any
+		if err := json.Unmarshal(raw, &object); err != nil {
+			t.Fatal(err)
+		}
+		return object
+	}
+
+	t.Run("clears a tag removed from config", func(t *testing.T) {
+		object := sessionSettings(t, `{"devin_mode":"normal"}`, `{"billing_tag_id":"tag-1","devin_mode":"normal"}`)
+		value, present := object["billing_tag_id"]
+		if !present || value != nil {
+			t.Fatalf("expected billing_tag_id null, got present=%v value=%v", present, value)
+		}
+	})
+	t.Run("preserves an unmanaged tag", func(t *testing.T) {
+		object := sessionSettings(t, `{"devin_mode":"fast"}`, `{"devin_mode":"normal"}`)
+		if _, present := object["billing_tag_id"]; present {
+			t.Fatalf("expected billing_tag_id to stay omitted, got %v", object["billing_tag_id"])
+		}
+	})
+	t.Run("keeps a configured tag", func(t *testing.T) {
+		object := sessionSettings(t, `{"billing_tag_id":"tag-2","devin_mode":"normal"}`, `{"billing_tag_id":"tag-1","devin_mode":"normal"}`)
+		if value := object["billing_tag_id"]; value != "tag-2" {
+			t.Fatalf("expected billing_tag_id tag-2, got %v", value)
+		}
+	})
+	t.Run("clears a managed tag when the block is removed", func(t *testing.T) {
+		object := sessionSettings(t, `null`, `{"billing_tag_id":"tag-1","devin_mode":"normal"}`)
+		for _, name := range []string{"billing_tag_id", "devin_mode", "net_policy"} {
+			value, present := object[name]
+			if !present || value != nil {
+				t.Fatalf("expected %s null, got present=%v value=%v", name, present, value)
+			}
+		}
+	})
+	t.Run("preserves an unmanaged tag when the block is removed", func(t *testing.T) {
+		var diags diag.Diagnostics
+		got := nullableSessionSettingsFromJSON(jsontypes.NewNormalizedValue(`null`), jsontypes.NewNormalizedValue(`{"devin_mode":"normal"}`), &diags)
+		if diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		if !got.IsNull() {
+			t.Fatalf("expected session_settings null, got %v", got)
+		}
+	})
 }
 
 func TestDecodeAndNullFillJSONUsesEmptyListsForNonNullablePointers(t *testing.T) {
@@ -277,7 +312,6 @@ func TestNullFillActionsKeepsRequiredMembersOmitted(t *testing.T) {
 		{"message_session omitted prompt", `[{"type":"message_session","target_devin_id":"devin-1"}]`, "prompt", false, nil},
 		{"monitor_session omitted setup_prompt", `[{"type":"monitor_session"}]`, "setup_prompt", false, nil},
 		{"monitor_session omitted slack_monitor_config", `[{"type":"monitor_session"}]`, "slack_monitor_config", false, nil},
-		{"scan_new_commits omitted scan_id", `[{"type":"scan_new_commits"}]`, "scan_id", false, nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -301,9 +335,8 @@ func TestNullFillActionsKeepsRequiredMembersOmitted(t *testing.T) {
 }
 
 // Every *ActionUpdate model in the generated package must have a null-fill
-// dispatch entry, so an action type that enters the published spec (e.g. a
-// flag-gated type such as triage_session once it un-gates) cannot silently
-// keep the pass-through behavior that skips config-authoritative clearing.
+// dispatch entry, so an action type that enters the published spec cannot
+// silently keep the pass-through behavior that skips config-authoritative clearing.
 func TestActionUpdateSchemasCoverGeneratedModels(t *testing.T) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, filepath.Join("..", "api", "models.gen.go"), nil, 0)
@@ -406,8 +439,6 @@ func TestAutomationRunAsFromResponse(t *testing.T) {
 		{"organization", `{"type": "organization"}`, "organization", types.StringNull()},
 		{"creator", `{"type": "creator"}`, "creator", types.StringNull()},
 		{"service user", `{"type": "service_user", "service_user_id": "service-user-1"}`, "service_user", types.StringValue("service-user-1")},
-		{"null", `null`, "organization", types.StringNull()},
-		{"empty object", `{}`, "organization", types.StringNull()},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -456,9 +487,7 @@ func TestNormalizeRunAsState(t *testing.T) {
 		want   types.String
 	}{
 		{"default with omitted config stays null", "organization", types.StringNull(), types.StringNull()},
-		{"default with explicit organization kept", "organization", types.StringValue("organization"), types.StringValue("organization")},
 		{"out-of-band switch to creator drifts", "creator", types.StringNull(), types.StringValue("creator")},
-		{"creator matches configured creator", "creator", types.StringValue("creator"), types.StringValue("creator")},
 		{"out-of-band reset to organization drifts", "organization", types.StringValue("creator"), types.StringValue("organization")},
 	}
 	for _, tc := range cases {

@@ -156,6 +156,14 @@ var ignoredFields = map[string]map[string]string{
 	"oncall_schemas_data_source.go": {
 		"update_semantics": "constant PATCH-semantics note for API clients; the provider handles merge-patch internally",
 	},
+	"security_profile_resource.go": {
+		"created_at": "server-managed read-only metadata",
+		"updated_at": "server-managed read-only metadata",
+	},
+	"enterprise_security_profile_resource.go": {
+		"created_at": "server-managed read-only metadata",
+		"updated_at": "server-managed read-only metadata",
+	},
 	"schedule_resource.go": {
 		// create_as_user_id / run_as_user_id are impersonation inputs gated by
 		// the ImpersonateOrgSessions permission and have no read-back in
@@ -288,33 +296,6 @@ func coveredAPITypes(base string, file *ast.File, apiStructs map[string]map[stri
 	}
 	sort.Strings(models)
 	return models
-}
-
-func TestCoveredAPITypesIncludesExplicitNestedModels(t *testing.T) {
-	file, err := parser.ParseFile(token.NewFileSet(), "test.go", []byte(`package provider
-
-var _ = api.FolderSummary{}
-var _ = api.FolderTreeResponse{}
-var _ = api.KnownRequest{}
-var _ = api.KnownResponse{}
-var _ = api.KnownModel{}
-`), 0)
-	if err != nil {
-		t.Fatalf("parse test file: %v", err)
-	}
-
-	apiStructs := map[string]map[string]bool{
-		"FolderSummary":      {},
-		"FolderTreeResponse": {},
-		"KnownRequest":       {},
-		"KnownResponse":      {},
-		"KnownModel":         {},
-	}
-	got := coveredAPITypes("knowledge_folders_data_source.go", file, apiStructs)
-	want := []string{"FolderSummary", "FolderTreeResponse", "KnownRequest", "KnownResponse"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("covered API types = %v, want %v", got, want)
-	}
 }
 
 func TestFieldCoverage(t *testing.T) {

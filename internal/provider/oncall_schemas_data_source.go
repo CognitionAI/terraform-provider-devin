@@ -31,6 +31,7 @@ type oncallSchemasDataSourceModel struct {
 	LinearConnected          types.Bool           `tfsdk:"linear_connected"`
 	JiraConnected            types.Bool           `tfsdk:"jira_connected"`
 	PylonConnected           types.Bool           `tfsdk:"pylon_connected"`
+	IncidentIoConnected      types.Bool           `tfsdk:"incident_io_connected"`
 	WebhookRespondersEnabled types.Bool           `tfsdk:"webhook_responders_enabled"`
 }
 
@@ -81,6 +82,7 @@ func (d *oncallSchemasDataSource) Schema(_ context.Context, _ datasource.SchemaR
 			"linear_connected":           computedBool("Whether Linear responders are available: the organization has a Linear connection and the feature is enabled."),
 			"jira_connected":             computedBool("Whether Jira responders are available: the organization has a Jira connection and the feature is enabled."),
 			"pylon_connected":            computedBool("Whether Pylon responders are available: the organization has a Pylon connection with automation triggers turned on and the feature is enabled."),
+			"incident_io_connected":      computedBool("Whether incident.io responders are available: the organization has an incident.io connection and the feature is enabled."),
 			"webhook_responders_enabled": computedBool("Whether webhook responders are available."),
 		},
 	}
@@ -133,6 +135,7 @@ func (d *oncallSchemasDataSource) Read(ctx context.Context, req datasource.ReadR
 	state.LinearConnected = types.BoolValue(result.LinearConnected != nil && *result.LinearConnected)
 	state.JiraConnected = types.BoolValue(result.JiraConnected != nil && *result.JiraConnected)
 	state.PylonConnected = types.BoolValue(result.PylonConnected != nil && *result.PylonConnected)
+	state.IncidentIoConnected = types.BoolValue(result.IncidentIoConnected != nil && *result.IncidentIoConnected)
 	state.WebhookRespondersEnabled = types.BoolValue(result.WebhookRespondersEnabled != nil && *result.WebhookRespondersEnabled)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)

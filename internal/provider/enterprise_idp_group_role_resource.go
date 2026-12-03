@@ -94,12 +94,12 @@ func (r *enterpriseIdpGroupRoleResource) Read(ctx context.Context, req resource.
 		return
 	}
 
-	roleID, found := roleForScope(result.RoleAssignments, types.StringNull())
+	role, found := roleForScope(result.RoleAssignments, types.StringNull())
 	if !found {
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.RoleID = types.StringValue(roleID)
+	state.RoleID = refreshedRoleID(state.RoleID, role)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -136,21 +136,33 @@ func (r *enterpriseIdpGroupRoleResource) ImportState(ctx context.Context, req re
 	resource.ImportStatePassthroughID(ctx, path.Root("idp_group_name"), req, resp)
 }
 
-// roleForScope returns the role_id assigned to the principal (IdP group,
+// roleForScope returns the role assigned to the principal (IdP group,
 // user, or service user) at the requested scope: the enterprise (account)
 // assignment when orgID is null, otherwise the assignment matching that org.
-func roleForScope(assignments []api.RoleAssignment, orgID types.String) (string, bool) {
+func roleForScope(assignments []api.RoleAssignment, orgID types.String) (api.Role, bool) {
 	for _, assignment := range assignments {
 		assignedOrg := stringFromNullable(assignment.OrgID)
 		if orgID.IsNull() {
 			if assignedOrg.IsNull() {
-				return assignment.Role.RoleID, true
+				return assignment.Role, true
 			}
 			continue
 		}
 		if !assignedOrg.IsNull() && assignedOrg.ValueString() == orgID.ValueString() {
-			return assignment.Role.RoleID, true
+			return assignment.Role, true
 		}
 	}
-	return "", false
+	return api.Role{}, false
+}
+
+// refreshedRoleID returns the role_id to keep in state after a read. A
+// configured `org_member` stays in state while the assigned role is the
+// enterprise's default org role, which the API assigns in its place, so it
+// does not plan a change on every run.
+func refreshedRoleID(current types.String, assigned api.Role) types.String {
+	if assigned.IsDefault != nil && *assigned.IsDefault && assigned.RoleType == api.RoleRoleTypeOrg &&
+		!current.IsNull() && current.ValueString() == "org_member" {
+		return current
+	}
+	return types.StringValue(assigned.RoleID)
 }

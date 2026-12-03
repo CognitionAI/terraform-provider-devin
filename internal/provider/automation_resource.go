@@ -130,7 +130,7 @@ func (r *automationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				CustomType: jsontypes.NormalizedType{},
 				Description: "JSON-encoded array of actions (use jsonencode(...)), e.g. " +
 					"[{type = \"start_session\", prompt = \"...\"}]. Action types: start_session, " +
-					"message_session, monitor_session. Other flag-gated types " +
+					"message_session, monitor_session. Other action types not in the published schema " +
 					"pass through as sent; on update the server keeps their members that the " +
 					"configuration omits (the provider warns). Non-empty; at most one " +
 					"start_session; monitor_session must be the only action. Members modeled by " +
@@ -410,7 +410,7 @@ func (r *automationResource) Update(ctx context.Context, req resource.UpdateRequ
 		body.Tools = nullableGroupFromJSON[api.AutomationTools](plan.Tools, "tools", &resp.Diagnostics)
 	}
 	if normalizedJSONChanged(ctx, plan.SessionSettings, state.SessionSettings, &resp.Diagnostics) {
-		body.SessionSettings = nullableGroupFromJSON[api.AutomationSessionSettingsInput](plan.SessionSettings, "session_settings", &resp.Diagnostics)
+		body.SessionSettings = nullableSessionSettingsFromJSON(plan.SessionSettings, state.SessionSettings, &resp.Diagnostics)
 	}
 	if normalizedJSONChanged(ctx, plan.ScriptCheck, state.ScriptCheck, &resp.Diagnostics) {
 		body.ScriptCheck = enabledGroupPatch(plan.ScriptCheck, state.ScriptCheck, "script_check", &resp.Diagnostics,
@@ -546,7 +546,60 @@ func nullableGroupFromJSON[T any](value jsontypes.Normalized, attribute string, 
 	return nullable.NewNullableWithValue(decodeAndNullFillJSON[T](value, attribute, diags))
 }
 
+// nullableSessionSettingsFromJSON keeps an unmanaged omitted billing_tag_id
+// out of the PATCH, while a tag present in prior state but removed from the
+// plan is sent as explicit null so Terraform removals still clear it. Removing
+// the whole block sends null only when no managed tag needs clearing; otherwise
+// it sends the explicit-null members the API's null-group path clears.
+func nullableSessionSettingsFromJSON(plan, state jsontypes.Normalized, diags *diag.Diagnostics) nullable.Nullable[api.AutomationSessionSettingsInput] {
+	if plan.IsUnknown() {
+		return nullable.NewNullNullable[api.AutomationSessionSettingsInput]()
+	}
+	if plan.IsNull() || strings.TrimSpace(plan.ValueString()) == "null" {
+		if sessionSettingsStateHasBillingTag(state) {
+			return nullable.NewNullableWithValue(clearedAutomationSessionSettings())
+		}
+		return nullable.NewNullNullable[api.AutomationSessionSettingsInput]()
+	}
+	return nullable.NewNullableWithValue(decodeAndNullFillJSONWithMutation[api.AutomationSessionSettingsInput](plan, "session_settings", diags, func(object map[string]any) {
+		if sessionSettingsBillingTagRemoved(object, state) {
+			object["billing_tag_id"] = nil
+		}
+	}))
+}
+
+func clearedAutomationSessionSettings() api.AutomationSessionSettingsInput {
+	return api.AutomationSessionSettingsInput{
+		BillingTagID: nullable.NewNullNullable[string](),
+		DevinMode:    nullable.NewNullNullable[string](),
+		NetPolicy:    nullable.NewNullNullable[api.AutomationNetPolicy](),
+	}
+}
+
+func sessionSettingsBillingTagRemoved(object map[string]any, state jsontypes.Normalized) bool {
+	if _, present := object["billing_tag_id"]; present {
+		return false
+	}
+	return sessionSettingsStateHasBillingTag(state)
+}
+
+func sessionSettingsStateHasBillingTag(state jsontypes.Normalized) bool {
+	if state.IsNull() || state.IsUnknown() {
+		return false
+	}
+	var stateObject map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(state.ValueString()), &stateObject); err != nil {
+		return false
+	}
+	_, present := stateObject["billing_tag_id"]
+	return present
+}
+
 func decodeAndNullFillJSON[T any](value jsontypes.Normalized, attribute string, diags *diag.Diagnostics) T {
+	return decodeAndNullFillJSONWithMutation[T](value, attribute, diags, nil)
+}
+
+func decodeAndNullFillJSONWithMutation[T any](value jsontypes.Normalized, attribute string, diags *diag.Diagnostics, mutate func(map[string]any)) T {
 	var out T
 	raw := []byte(value.ValueString())
 	decoder := json.NewDecoder(bytes.NewReader(raw))
@@ -555,7 +608,7 @@ func decodeAndNullFillJSON[T any](value jsontypes.Normalized, attribute string, 
 		diags.AddError("Invalid "+attribute, err.Error())
 		return out
 	}
-	filled, err := nullFillJSONMembers(raw, reflect.TypeOf(out))
+	filled, err := nullFillJSONMembers(raw, reflect.TypeOf(out), mutate)
 	if err != nil {
 		diags.AddError("Invalid "+attribute, err.Error())
 		return out
@@ -638,10 +691,9 @@ func decodeAndNullFillTriggers(value jsontypes.Normalized, diags *diag.Diagnosti
 }
 
 // actionUpdateSchemas maps the published action types to their generated
-// update models for null-filling. Types that the server gates behind a
-// feature flag (e.g. triage_session, remediate_finding) are absent from the
-// published spec, so no generated model exists to fill against; they pass
-// through verbatim and updates emit a warning (see decodeAndNullFillActions).
+// update models for null-filling. Types absent from the published spec have no
+// generated model to fill against; they pass through verbatim and updates emit
+// a warning (see decodeAndNullFillActions).
 // A unit test checks this map against every *ActionUpdate model in
 // models.gen.go, so a type that enters the published spec must get an entry.
 var actionUpdateSchemas = map[string]reflect.Type{
@@ -694,10 +746,13 @@ func nullFillActions(raw []byte) ([]byte, []string, error) {
 	return data, skipped, err
 }
 
-func nullFillJSONMembers(raw []byte, schema reflect.Type) ([]byte, error) {
+func nullFillJSONMembers(raw []byte, schema reflect.Type, mutate func(map[string]any)) ([]byte, error) {
 	var object map[string]any
 	if err := json.Unmarshal(raw, &object); err != nil {
 		return nil, err
+	}
+	if mutate != nil {
+		mutate(object)
 	}
 	filled, err := nullFillObject(object, schema)
 	if err != nil {
@@ -829,7 +884,8 @@ func hasExportedFields(schema reflect.Type) bool {
 // Members that are required when creating or adding an action reject an
 // explicit null on a merge-semantics update (the API carries the stored
 // value only when they are omitted), so an absent member must stay absent
-// rather than being null-filled.
+// rather than being null-filled. billing_tag_id also stays absent on omit:
+// the API preserves the stored tag unless the field is sent explicitly.
 func keepOmittedAutomationJSONField(schema reflect.Type, name string) bool {
 	switch jsonSchemaType(schema) {
 	case reflect.TypeOf(api.AutomationStartSessionActionUpdate{}),
@@ -837,6 +893,8 @@ func keepOmittedAutomationJSONField(schema reflect.Type, name string) bool {
 		return name == "prompt"
 	case reflect.TypeOf(api.AutomationMonitorSessionActionUpdate{}):
 		return name == "setup_prompt" || name == "slack_monitor_config"
+	case reflect.TypeOf(api.AutomationSessionSettingsInput{}):
+		return name == "billing_tag_id"
 	}
 	return false
 }

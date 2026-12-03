@@ -108,12 +108,12 @@ func (r *orgIdpGroupRoleResource) Read(ctx context.Context, req resource.ReadReq
 		return
 	}
 
-	roleID, found := roleForScope(result.RoleAssignments, state.OrgID)
+	role, found := roleForScope(result.RoleAssignments, state.OrgID)
 	if !found {
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.RoleID = types.StringValue(roleID)
+	state.RoleID = refreshedRoleID(state.RoleID, role)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

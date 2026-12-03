@@ -96,12 +96,12 @@ func (r *enterpriseServiceUserRoleResource) Read(ctx context.Context, req resour
 		return
 	}
 
-	roleID, found := roleForScope(result.RoleAssignments, types.StringNull())
+	role, found := roleForScope(result.RoleAssignments, types.StringNull())
 	if !found {
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.RoleID = types.StringValue(roleID)
+	state.RoleID = refreshedRoleID(state.RoleID, role)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

@@ -36,6 +36,7 @@ locals {
 
 Read-Only:
 
+- `is_default` (Boolean) Whether this is the enterprise's own default Member role of its type. Assigning `org_member` assigns the default org role.
 - `role_id` (String) Role ID.
 - `role_name` (String) Display name of the role.
 - `role_type` (String) Scope of the role: enterprise or org.

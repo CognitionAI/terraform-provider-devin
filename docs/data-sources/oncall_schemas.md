@@ -45,6 +45,7 @@ resource "devin_oncall_responder" "pd_payments" {
 - `default_devin_mode` (String) Mode applied when session_settings.devin_mode is omitted; null when sessions inherit the organization default.
 - `default_net_policy` (String) JSON-encoded network policy applied when session_settings.net_policy is omitted; null when the governing security profile sets one.
 - `default_runbook` (String) Runbook applied when a responder's runbook is blank.
+- `incident_io_connected` (Boolean) Whether incident.io responders are available: the organization has an incident.io connection and the feature is enabled.
 - `jira_connected` (Boolean) Whether Jira responders are available: the organization has a Jira connection and the feature is enabled.
 - `linear_connected` (Boolean) Whether Linear responders are available: the organization has a Linear connection and the feature is enabled.
 - `pagerduty_connection_id` (String) PagerDuty connection to pass as devin_oncall_responder.pagerduty_connection_id; null when PagerDuty is not connected or not enabled.
