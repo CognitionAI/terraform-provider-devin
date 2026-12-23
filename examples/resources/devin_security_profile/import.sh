@@ -1,1 +1,1 @@
-terraform import devin_security_profile.restricted org-123/prof-456
+terraform import devin_security_profile.restricted org-e2a868a8a12a4c53809dea41fbf7ee99/security-profile-24364480e58149da814b3aa2b3d0aa31

@@ -387,7 +387,7 @@ func TestAccAutomationResource_llmCheck(t *testing.T) {
 	})
 }
 
-// Configure a Preflight script on create, replace it and disable it on
+// Configure a script check on create, replace it and disable it on
 // update, then drop the attribute and verify the API side keeps the last
 // script disabled (the API cannot delete a configured check).
 func TestAccAutomationResource_preflight(t *testing.T) {

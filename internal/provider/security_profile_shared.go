@@ -45,6 +45,11 @@ type securityProfileChannelAccessModel struct {
 	Channels types.List   `tfsdk:"channels"`
 }
 
+type securityProfileLocalHandsModel struct {
+	Browser  types.Bool `tfsdk:"browser"`
+	Computer types.Bool `tfsdk:"computer"`
+}
+
 var securityProfileNetPolicyDestinationAttrTypes = map[string]attr.Type{
 	"hostname": types.StringType,
 	"ipv4":     types.StringType,
@@ -79,6 +84,7 @@ type securityProfileFields struct {
 	EnforcementLevel     types.String
 	DevinMcpReadOnly     types.Bool
 	RemoveGithubCliToken types.Bool
+	LocalHands           *securityProfileLocalHandsModel
 	SlackChannelAccess   *securityProfileChannelAccessModel
 	SlackDmScope         types.String
 	TeamsChannelAccess   *securityProfileChannelAccessModel
@@ -95,6 +101,7 @@ type securityProfileResponseCommon struct {
 	EnforcementLevel     string
 	DevinMcpReadOnly     bool
 	RemoveGithubCliToken bool
+	LocalHands           nullable.Nullable[api.SecurityProfileLocalHands]
 	SlackChannelAccess   nullable.Nullable[api.SecurityProfileSlackChannelAccess]
 	SlackDmScope         types.String
 	TeamsChannelAccess   nullable.Nullable[api.SecurityProfileTeamsChannelAccess]
@@ -112,6 +119,7 @@ func mapSecurityProfileCommonFields(ctx context.Context, src securityProfileResp
 		EnforcementLevel:     types.StringValue(src.EnforcementLevel),
 		DevinMcpReadOnly:     types.BoolValue(src.DevinMcpReadOnly),
 		RemoveGithubCliToken: types.BoolValue(src.RemoveGithubCliToken),
+		LocalHands:           mapLocalHands(src.LocalHands),
 		SlackChannelAccess:   mapSlackChannelAccess(ctx, src.SlackChannelAccess, diags),
 		SlackDmScope:         src.SlackDmScope,
 		TeamsChannelAccess:   mapTeamsChannelAccess(ctx, src.TeamsChannelAccess, diags),
@@ -201,6 +209,24 @@ func securityProfileCommonAttributes() map[string]schema.Attribute {
 			Optional:    true,
 			Computed:    true,
 			Default:     booldefault.StaticBool(true),
+		},
+		"local_hands": schema.SingleNestedAttribute{
+			Description: "Local Hands for sessions under this profile. Omit (or set to null) to turn Local Hands off. When set, sessions may run commands and read and write files on a user's machine, plus the tools set to `true` in the object. Local Hands can reach network destinations that this profile does not allow.",
+			Optional:    true,
+			Attributes: map[string]schema.Attribute{
+				"browser": schema.BoolAttribute{
+					Description: "When true, sessions may control the user's browser through Local Hands. The browser acts on each site where the user is signed in. Defaults to `false`.",
+					Optional:    true,
+					Computed:    true,
+					Default:     booldefault.StaticBool(false),
+				},
+				"computer": schema.BoolAttribute{
+					Description: "When true, sessions may control the desktop of the user's machine through Local Hands. Defaults to `false`.",
+					Optional:    true,
+					Computed:    true,
+					Default:     booldefault.StaticBool(false),
+				},
+			},
 		},
 		"slack_channel_access": schema.SingleNestedAttribute{
 			Description: "Ceiling on the Slack channels sessions governed by this profile may read and post in. Omit (or set to null) for no opinion.",
@@ -486,6 +512,29 @@ func extractChannels(ctx context.Context, list types.List, diags *diag.Diagnosti
 	return channels
 }
 
+func buildLocalHands(m *securityProfileLocalHandsModel) nullable.Nullable[api.SecurityProfileLocalHands] {
+	if m == nil {
+		return nullable.NewNullNullable[api.SecurityProfileLocalHands]()
+	}
+	browser := m.Browser.ValueBool()
+	computer := m.Computer.ValueBool()
+	return nullable.NewNullableWithValue(api.SecurityProfileLocalHands{
+		Browser:  &browser,
+		Computer: &computer,
+	})
+}
+
+func mapLocalHands(v nullable.Nullable[api.SecurityProfileLocalHands]) *securityProfileLocalHandsModel {
+	if !v.IsSpecified() || v.IsNull() {
+		return nil
+	}
+	s := v.MustGet()
+	return &securityProfileLocalHandsModel{
+		Browser:  types.BoolValue(s.Browser != nil && *s.Browser),
+		Computer: types.BoolValue(s.Computer != nil && *s.Computer),
+	}
+}
+
 func buildSlackChannelAccess(ctx context.Context, m *securityProfileChannelAccessModel, diags *diag.Diagnostics) nullable.Nullable[api.SecurityProfileSlackChannelAccess] {
 	if m == nil {
 		return nullable.NewNullNullable[api.SecurityProfileSlackChannelAccess]()
@@ -594,6 +643,7 @@ func buildSecurityProfileCreateRequest(ctx context.Context, f securityProfileFie
 		EnforcementLevel:     &enforcement,
 		DevinMcpReadOnly:     &devinMcpReadOnly,
 		RemoveGithubCliToken: &removeGithubCliToken,
+		LocalHands:           buildLocalHands(f.LocalHands),
 		SlackChannelAccess:   buildSlackChannelAccess(ctx, f.SlackChannelAccess, diags),
 		SlackDmScope:         nullableEnumFrom[api.SecurityProfileCreateRequestSlackDmScope](f.SlackDmScope),
 		TeamsChannelAccess:   buildTeamsChannelAccess(ctx, f.TeamsChannelAccess, diags),
@@ -611,6 +661,7 @@ func buildSecurityProfileUpdateRequest(ctx context.Context, f securityProfileFie
 		EnforcementLevel:     nullable.NewNullableWithValue(api.SecurityProfileUpdateRequestEnforcementLevel(f.EnforcementLevel.ValueString())),
 		DevinMcpReadOnly:     nullable.NewNullableWithValue(f.DevinMcpReadOnly.ValueBool()),
 		RemoveGithubCliToken: nullable.NewNullableWithValue(f.RemoveGithubCliToken.ValueBool()),
+		LocalHands:           buildLocalHands(f.LocalHands),
 		SlackChannelAccess:   buildSlackChannelAccess(ctx, f.SlackChannelAccess, diags),
 		SlackDmScope:         nullableEnumFrom[api.SecurityProfileUpdateRequestSlackDmScope](f.SlackDmScope),
 		TeamsChannelAccess:   buildTeamsChannelAccess(ctx, f.TeamsChannelAccess, diags),

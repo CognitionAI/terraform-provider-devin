@@ -27,8 +27,10 @@ func UserAgent(terraformVersion, providerVersion string) string {
 }
 
 type Client struct {
-	BaseURL    string
-	Token      string
+	BaseURL string
+	Token   string
+	// OIDC, when set, supplies the bearer token instead of Token.
+	OIDC       *oidcTokenSource
 	UserAgent  string
 	HTTPClient *http.Client
 	// MutatingHTTPClient, when set, is used for non-idempotent requests
@@ -99,7 +101,14 @@ func (c *Client) send(ctx context.Context, method, path string, reqBody io.Reade
 		return fmt.Errorf("creating request: %w", err)
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.Token)
+	token := c.Token
+	if c.OIDC != nil {
+		token, err = c.OIDC.Token(ctx)
+		if err != nil {
+			return fmt.Errorf("exchanging OIDC token: %w", err)
+		}
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
 	if c.UserAgent != "" {
 		req.Header.Set("User-Agent", c.UserAgent)
 	}

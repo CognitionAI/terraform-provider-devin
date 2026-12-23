@@ -143,7 +143,9 @@ func (r *automationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"notifications": schema.StringAttribute{
 				CustomType: jsontypes.NormalizedType{},
 				Description: "JSON-encoded notifications object (use jsonencode(...)), e.g. " +
-					"{email = {when = \"always\"}}.",
+					"{slack = {when = \"always\", channel_id = \"C0123ABCD\"}}. " +
+					"Email notifications are not available with service-user credentials; " +
+					"use Slack or Teams instead.",
 				Optional: true,
 			},
 			"limits": schema.StringAttribute{
@@ -177,7 +179,7 @@ func (r *automationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"script_check": schema.StringAttribute{
 				CustomType: jsontypes.NormalizedType{},
-				Description: "JSON-encoded Preflight check object (use jsonencode(...)): a script " +
+				Description: "JSON-encoded script check object (use jsonencode(...)): a script " +
 					"that runs on its own microVM before the actions and decides per trigger " +
 					"event whether to proceed, skip, or fan out into one action run per item. " +
 					"Members: runtime ('python', 'node' or 'bash'; required), source (the script " +
@@ -185,7 +187,7 @@ func (r *automationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 					"$EVENT_FILE and writes its decision to $OUTPUT_FILE; required), " +
 					"timeout_seconds (1-300, defaults to 60), secret_names (org secrets exposed " +
 					"as environment variables; requires permission to manage org secrets) and " +
-					"enabled (defaults to true). Requires the Preflight check feature to be " +
+					"enabled (defaults to true). Requires the script check feature to be " +
 					"enabled for the organization (see script_check_available on the schemas " +
 					"endpoint), and cannot be combined with an enabled LLM check. The API has " +
 					"no way to delete a configured check, so removing " +
@@ -199,7 +201,7 @@ func (r *automationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 					"filter_prompt (plain-language description of the events that should run " +
 					"the automation; required) and enabled (defaults to true). Requires the " +
 					"LLM check feature to be enabled for the organization, and cannot be " +
-					"combined with an enabled Preflight script. The API has no way to delete a " +
+					"combined with an enabled script check. The API has no way to delete a " +
 					"configured check, so removing this attribute disables it (enabled=false) " +
 					"with the last configured filter_prompt.",
 				Optional: true,
@@ -413,8 +415,7 @@ func (r *automationResource) Update(ctx context.Context, req resource.UpdateRequ
 		body.SessionSettings = nullableSessionSettingsFromJSON(plan.SessionSettings, state.SessionSettings, &resp.Diagnostics)
 	}
 	if normalizedJSONChanged(ctx, plan.ScriptCheck, state.ScriptCheck, &resp.Diagnostics) {
-		body.ScriptCheck = enabledGroupPatch(plan.ScriptCheck, state.ScriptCheck, "script_check", &resp.Diagnostics,
-			func(check *api.AutomationScriptCheckRequest) *nullable.Nullable[bool] { return &check.Enabled })
+		body.ScriptCheck = scriptCheckPatch(plan.ScriptCheck, state.ScriptCheck, &resp.Diagnostics)
 	}
 	if normalizedJSONChanged(ctx, plan.LlmCheck, state.LlmCheck, &resp.Diagnostics) {
 		body.LlmCheck = enabledGroupPatch(plan.LlmCheck, state.LlmCheck, "llm_check", &resp.Diagnostics,
@@ -584,6 +585,22 @@ func sessionSettingsBillingTagRemoved(object map[string]any, state jsontypes.Nor
 }
 
 func sessionSettingsStateHasBillingTag(state jsontypes.Normalized) bool {
+	return jsonStateHasKey(state, "billing_tag_id")
+}
+
+func scriptCheckPatch(plan, state jsontypes.Normalized, diags *diag.Diagnostics) *api.AutomationScriptCheckRequest {
+	patch := enabledGroupPatch(plan, state, "script_check", diags,
+		func(check *api.AutomationScriptCheckRequest) *nullable.Nullable[bool] { return &check.Enabled })
+	if patch != nil &&
+		!plan.IsNull() && !plan.IsUnknown() && strings.TrimSpace(plan.ValueString()) != "null" &&
+		!patch.PersonalSecretNames.IsSpecified() &&
+		jsonStateHasKey(state, "personal_secret_names") {
+		patch.PersonalSecretNames = nullable.NewNullableWithValue([]string{})
+	}
+	return patch
+}
+
+func jsonStateHasKey(state jsontypes.Normalized, key string) bool {
 	if state.IsNull() || state.IsUnknown() {
 		return false
 	}
@@ -591,7 +608,7 @@ func sessionSettingsStateHasBillingTag(state jsontypes.Normalized) bool {
 	if err := json.Unmarshal([]byte(state.ValueString()), &stateObject); err != nil {
 		return false
 	}
-	_, present := stateObject["billing_tag_id"]
+	_, present := stateObject[key]
 	return present
 }
 

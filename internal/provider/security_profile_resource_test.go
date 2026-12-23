@@ -103,13 +103,21 @@ func TestBuildSecurityProfileCreateRequest_NetPolicyWireFormat(t *testing.T) {
 
 	t.Run("mapSecurityProfileNetPolicy decodes wire JSON destinations", func(t *testing.T) {
 		var wire nullable.Nullable[api.SecurityProfileNetPolicy]
-		if err := json.Unmarshal([]byte(`{"allow":[{"hostname":"*.github.com"},{"ipv4":"203.0.113.0/24"}]}`), &wire); err != nil {
+		if err := json.Unmarshal([]byte(`{"allow":[{"hostname":"*.github.com"},{"ipv4":"203.0.113.0/24"},{"ipv6":"2001:db8::/32"}]}`), &wire); err != nil {
 			t.Fatalf("unmarshal: %v", err)
 		}
 		var diags diag.Diagnostics
 		obj := mapSecurityProfileNetPolicy(ctx, wire, &diags)
 		if diags.HasError() || obj.IsNull() {
 			t.Fatalf("unexpected map error: diags=%v obj=%v", diags, obj)
+		}
+		want := makeNetPolicyObject(t, []securityProfileNetPolicyDestinationModel{
+			{Hostname: types.StringValue("*.github.com"), IPv4: types.StringNull(), IPv6: types.StringNull()},
+			{Hostname: types.StringNull(), IPv4: types.StringValue("203.0.113.0/24"), IPv6: types.StringNull()},
+			{Hostname: types.StringNull(), IPv4: types.StringNull(), IPv6: types.StringValue("2001:db8::/32")},
+		})
+		if !obj.Equal(want) {
+			t.Fatalf("got %v, want %v", obj, want)
 		}
 	})
 }
@@ -202,9 +210,9 @@ func TestValidateDefaultBinding(t *testing.T) {
 		profileID types.String
 		wantErr   bool
 	}{
-		{name: "profile with profile_id", selection: "profile", profileID: types.StringValue("prof-123"), wantErr: false},
+		{name: "profile with profile_id", selection: "profile", profileID: types.StringValue("security-profile-24364480e58149da814b3aa2b3d0aa31"), wantErr: false},
 		{name: "profile missing profile_id", selection: "profile", profileID: types.StringNull(), wantErr: true},
-		{name: "inherit with unexpected profile_id", selection: "inherit", profileID: types.StringValue("prof-123"), wantErr: true},
+		{name: "inherit with unexpected profile_id", selection: "inherit", profileID: types.StringValue("security-profile-24364480e58149da814b3aa2b3d0aa31"), wantErr: true},
 		{name: "none without profile_id", selection: "none", profileID: types.StringNull(), wantErr: false},
 	}
 
@@ -251,7 +259,7 @@ func TestSecurityProfileSettingsResource_OptionalBlockAndRemoval(t *testing.T) {
 	}
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v3beta1/organizations/org-1/security-profile-settings" {
+		if r.URL.Path != "/v3beta1/organizations/org-e2a868a8a12a4c53809dea41fbf7ee99/security-profile-settings" {
 			http.NotFound(w, r)
 			return
 		}
@@ -298,16 +306,16 @@ provider "devin" {
 				// Post-apply refresh/plan must report zero drift (no perpetual diff).
 				Config: providerCfg + `
 resource "devin_security_profile_settings" "test" {
-  org_id = "org-1"
+  org_id = "org-e2a868a8a12a4c53809dea41fbf7ee99"
   default = {
     selection  = "profile"
-    profile_id = "prof-1"
+    profile_id = "security-profile-24364480e58149da814b3aa2b3d0aa31"
   }
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "default.selection", "profile"),
-					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "default.profile_id", "prof-1"),
+					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "default.profile_id", "security-profile-24364480e58149da814b3aa2b3d0aa31"),
 					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "default.profile_scope", "org"),
 					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "automations_default.selection", "inherit"),
 				),
@@ -316,30 +324,30 @@ resource "devin_security_profile_settings" "test" {
 				// Step 2: add `automations_default`.
 				Config: providerCfg + `
 resource "devin_security_profile_settings" "test" {
-  org_id = "org-1"
+  org_id = "org-e2a868a8a12a4c53809dea41fbf7ee99"
   default = {
     selection  = "profile"
-    profile_id = "prof-1"
+    profile_id = "security-profile-24364480e58149da814b3aa2b3d0aa31"
   }
   automations_default = {
     selection  = "profile"
-    profile_id = "prof-2"
+    profile_id = "security-profile-9852b72404db432a820d0f6d1bd02cc3"
   }
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "automations_default.selection", "profile"),
-					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "automations_default.profile_id", "prof-2"),
+					resource.TestCheckResourceAttr("devin_security_profile_settings.test", "automations_default.profile_id", "security-profile-9852b72404db432a820d0f6d1bd02cc3"),
 				),
 			},
 			{
 				// Step 3: remove `automations_default` from HCL — must reset back to `inherit`.
 				Config: providerCfg + `
 resource "devin_security_profile_settings" "test" {
-  org_id = "org-1"
+  org_id = "org-e2a868a8a12a4c53809dea41fbf7ee99"
   default = {
     selection  = "profile"
-    profile_id = "prof-1"
+    profile_id = "security-profile-24364480e58149da814b3aa2b3d0aa31"
   }
 }
 `,

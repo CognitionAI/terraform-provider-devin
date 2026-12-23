@@ -3,12 +3,12 @@
 page_title: "devin Provider"
 subcategory: ""
 description: |-
-  Manage Devin resources via the v3 API. Authenticates with an enterprise or organization service user token.
+  Manage Devin resources via the v3 API. Authenticates as an enterprise or organization service user, with its token or with an OIDC workload identity token.
 ---
 
 # devin Provider
 
-Manage Devin resources via the v3 API. Authenticates with an enterprise or organization service user token.
+Manage Devin resources via the v3 API. Authenticates as an enterprise or organization service user, with its token or with an OIDC workload identity token.
 
 ## Example Usage
 
@@ -33,6 +33,9 @@ provider "devin" {
 ### Optional
 
 - `api_url` (String) Devin API base URL. Defaults to DEVIN_API_URL env var, or https://api.devin.ai.
+- `oidc_token` (String, Sensitive) OIDC workload identity token (JWT) to exchange. Defaults to DEVIN_OIDC_TOKEN env var, then TFC_WORKLOAD_IDENTITY_TOKEN_DEVIN, which HCP Terraform and Terraform Enterprise set for each run of a workspace that has TFC_WORKLOAD_IDENTITY_AUDIENCE_DEVIN.
+- `plan_service_user_id` (String) ID of the service user to sign in as with OIDC during the plan phase of an HCP Terraform or Terraform Enterprise run, to give plans a service user with fewer permissions than applies. Requires service_user_id, which is used for applies and everything else. The provider uses this ID when the terraform_run_phase claim of the workload identity token is plan. Defaults to DEVIN_PLAN_SERVICE_USER_ID env var.
+- `service_user_id` (String) ID of the service user to sign in as with OIDC. Setting it selects OIDC: the provider exchanges the workload identity token for a short-lived token of this service user, which must have a federated credential matching the workload. Conflicts with token. Defaults to DEVIN_SERVICE_USER_ID env var.
 - `token` (String, Sensitive) Service user token (cog_ prefix). Defaults to DEVIN_TOKEN env var.
 
 ## Authentication
@@ -60,6 +63,53 @@ provider "devin" {
   token = var.devin_token
 }
 ```
+
+### OIDC (no stored token)
+
+A workload that has an OIDC identity token, such as an HCP Terraform or
+Terraform Enterprise run, can sign in without a stored token. The provider
+exchanges the workload's token for a short-lived service user token and renews
+it before it expires.
+
+An enterprise admin first sets up the trust in Devin: the OIDC identity
+provider (its issuer URL and the audience the tokens carry) and a federated
+credential that attaches the workload's token subject to a service user. Then
+set the service user's ID. On HCP Terraform and Terraform Enterprise, give the
+workspace the environment variable `TFC_WORKLOAD_IDENTITY_AUDIENCE_DEVIN` with
+that audience: each run then gets its token in
+`TFC_WORKLOAD_IDENTITY_TOKEN_DEVIN`, which the provider reads. The untagged
+`TFC_WORKLOAD_IDENTITY_TOKEN` is not read:
+
+```terraform
+provider "devin" {
+  service_user_id = "service-user-..."
+}
+```
+
+Elsewhere, pass the token with `oidc_token` (`DEVIN_OIDC_TOKEN`).
+`service_user_id` can also come from `DEVIN_SERVICE_USER_ID`. A `token` and a
+`service_user_id` cannot both be set.
+
+An HCP Terraform or Terraform Enterprise plan runs the code of a change before
+it is approved. To give plans fewer permissions than applies, create two
+service users, one that can only read what the configuration manages and one
+that can change it, and attach the plan subject (ending in `run_phase:plan`)
+to the first and the apply subject (ending in `run_phase:apply`) to the
+second. Keep the apply service user in `service_user_id` and add the plan one
+as `plan_service_user_id`. The provider signs in as the plan service user when
+the `terraform_run_phase` claim of the run's token is `plan`, and as
+`service_user_id` otherwise:
+
+```terraform
+provider "devin" {
+  service_user_id      = "service-user-..."
+  plan_service_user_id = "service-user-..."
+}
+```
+
+The separation is enforced by the federated credentials, not by the provider:
+Devin refuses to exchange a plan token for the apply service user.
+`plan_service_user_id` can also come from `DEVIN_PLAN_SERVICE_USER_ID`.
 
 For enterprise operations (creating orgs, managing git permissions across orgs,
 listing git connections and roles), the service user needs enterprise-level

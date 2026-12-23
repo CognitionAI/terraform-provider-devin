@@ -123,6 +123,9 @@ const (
 	betaOrganizationsPath                 = "/v3beta1/organizations"
 )
 
+// The webhook IP access list endpoint is only served under v3beta1.
+const enterpriseWebhookIPAccessListPath = "/v3beta1/enterprise/ip-access-list/webhooks"
+
 func enterpriseSecurityProfilePath(profileID string) string {
 	return enterpriseSecurityProfilesPath + "/" + url.PathEscape(profileID)
 }

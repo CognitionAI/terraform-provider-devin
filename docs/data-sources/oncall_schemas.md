@@ -42,16 +42,20 @@ resource "devin_oncall_responder" "pd_payments" {
 ### Read-Only
 
 - `available_devin_modes` (List of String) Every session_settings.devin_mode the organization may set on responders.
+- `available_preview_devin_modes` (List of String) Research previews session_settings.devin_mode accepts on responders; each needs session_settings.fallback_devin_mode.
 - `default_devin_mode` (String) Mode applied when session_settings.devin_mode is omitted; null when sessions inherit the organization default.
+- `default_fallback_devin_mode` (String) Stable mode to use as session_settings.fallback_devin_mode with a research preview; null when none is available.
 - `default_net_policy` (String) JSON-encoded network policy applied when session_settings.net_policy is omitted; null when the governing security profile sets one.
 - `default_runbook` (String) Runbook applied when a responder's runbook is blank.
+- `git_responders_enabled` (Boolean) Whether GitHub, GitLab and Azure DevOps responders are available.
 - `incident_io_connected` (Boolean) Whether incident.io responders are available: the organization has an incident.io connection and the feature is enabled.
 - `jira_connected` (Boolean) Whether Jira responders are available: the organization has a Jira connection and the feature is enabled.
 - `linear_connected` (Boolean) Whether Linear responders are available: the organization has a Linear connection and the feature is enabled.
 - `pagerduty_connection_id` (String) PagerDuty connection to pass as devin_oncall_responder.pagerduty_connection_id; null when PagerDuty is not connected or not enabled.
 - `pylon_connected` (Boolean) Whether Pylon responders are available: the organization has a Pylon connection with automation triggers turned on and the feature is enabled.
 - `security_profile` (String) JSON-encoded security profile governing responder sessions; null when none applies.
+- `sentry_connected` (Boolean) Whether Sentry responders are available: the account has a Sentry connection and the feature is enabled.
 - `slack_connected` (Boolean) Whether the organization has a Slack connection.
-- `sources` (String) JSON-encoded map of source (slack, teams, pagerduty, webhook) -> event type -> schema ({event_type, name, category, fields}); use jsondecode(...). Only available sources are listed.
+- `sources` (String) JSON-encoded map of source -> event type -> schema ({event_type, name, category, fields}); use jsondecode(...). Only available sources are listed, including 'schedule' if the organization can create scheduled responders.
 - `teams_connected` (Boolean) Whether Microsoft Teams responders are available.
 - `webhook_responders_enabled` (Boolean) Whether webhook responders are available.

@@ -29,6 +29,7 @@ type enterpriseSecurityProfileModel struct {
 	EnforcementLevel     types.String                       `tfsdk:"enforcement_level"`
 	DevinMcpReadOnly     types.Bool                         `tfsdk:"devin_mcp_read_only"`
 	RemoveGithubCliToken types.Bool                         `tfsdk:"remove_github_cli_token"`
+	LocalHands           *securityProfileLocalHandsModel    `tfsdk:"local_hands"`
 	SlackChannelAccess   *securityProfileChannelAccessModel `tfsdk:"slack_channel_access"`
 	SlackDmScope         types.String                       `tfsdk:"slack_dm_scope"`
 	TeamsChannelAccess   *securityProfileChannelAccessModel `tfsdk:"teams_channel_access"`
@@ -46,6 +47,7 @@ func (m *enterpriseSecurityProfileModel) toFields() securityProfileFields {
 		EnforcementLevel:     m.EnforcementLevel,
 		DevinMcpReadOnly:     m.DevinMcpReadOnly,
 		RemoveGithubCliToken: m.RemoveGithubCliToken,
+		LocalHands:           m.LocalHands,
 		SlackChannelAccess:   m.SlackChannelAccess,
 		SlackDmScope:         m.SlackDmScope,
 		TeamsChannelAccess:   m.TeamsChannelAccess,
@@ -197,6 +199,7 @@ func (m *enterpriseSecurityProfileModel) applyFields(f securityProfileFields) {
 	m.EnforcementLevel = f.EnforcementLevel
 	m.DevinMcpReadOnly = f.DevinMcpReadOnly
 	m.RemoveGithubCliToken = f.RemoveGithubCliToken
+	m.LocalHands = f.LocalHands
 	m.SlackChannelAccess = f.SlackChannelAccess
 	m.SlackDmScope = f.SlackDmScope
 	m.TeamsChannelAccess = f.TeamsChannelAccess
@@ -214,6 +217,7 @@ func mapEnterpriseSecurityProfileResponseToModel(ctx context.Context, result *ap
 		EnforcementLevel:     string(result.EnforcementLevel),
 		DevinMcpReadOnly:     result.DevinMcpReadOnly,
 		RemoveGithubCliToken: result.RemoveGithubCliToken,
+		LocalHands:           result.LocalHands,
 		SlackChannelAccess:   result.SlackChannelAccess,
 		SlackDmScope:         stringFromNullableEnum(result.SlackDmScope),
 		TeamsChannelAccess:   result.TeamsChannelAccess,

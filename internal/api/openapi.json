@@ -376,7 +376,7 @@
                 "$ref": "#/components/schemas/AutomationScriptCheckRequest"
               }
             ],
-            "description": "Optional script Preflight check: a script that runs before the actions and decides per trigger whether to proceed, skip, or fan out. Validated and written with the automation.",
+            "description": "Optional script check (a script Preflight check): a script that runs before the actions and decides per trigger whether to proceed, skip, or fan out. Validated and written with the automation.",
             "nullable": true
           },
           "security_profile": {
@@ -453,8 +453,29 @@
       "AutomationEmailNotification": {
         "additionalProperties": false,
         "properties": {
+          "events": {
+            "description": "Run events that trigger this notification. When set, events is authoritative and when is retained for compatibility.",
+            "items": {
+              "enum": [
+                "start_success",
+                "end_success",
+                "failed"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "nullable": true,
+            "title": "Events",
+            "type": "array"
+          },
+          "include_final_response": {
+            "default": false,
+            "description": "Include the session's agent response in run-end emails.",
+            "title": "Include Final Response",
+            "type": "boolean"
+          },
           "recipients": {
-            "description": "null = the automation creator; required for service-user-created automations.",
+            "description": "Additional email recipients. Not yet available; must be null, which notifies the automation creator.",
             "items": {
               "type": "string"
             },
@@ -463,6 +484,7 @@
             "type": "array"
           },
           "when": {
+            "description": "Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.",
             "enum": [
               "always",
               "dispatch_failed",
@@ -933,12 +955,21 @@
                 "$ref": "#/components/schemas/AutomationEmailNotification"
               }
             ],
+            "description": "Email notifications to the automation creator. Not available to service-user credentials (such as Terraform); use slack or teams instead.",
             "nullable": true
           },
           "slack": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/AutomationSlackNotification"
+              }
+            ],
+            "nullable": true
+          },
+          "teams": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTeamsNotification"
               }
             ],
             "nullable": true
@@ -1051,7 +1082,7 @@
             "type": "string"
           },
           "value": {
-            "description": "iCalendar RRULE for schedule:recurring's rrule field, e.g. FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0",
+            "description": "iCalendar RRULE for schedule:recurring's rrule field, e.g. FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0. Supports UNTIL or canonical uppercase COUNT (COUNT=1 one-time; COUNT=2..1000 counts scheduled slots when enabled for the organization, with a non-1970 DTSTART). COUNT above 1 applies to automations and reminders only; Devin Oncall schedule responders and code scans accept COUNT=1 only.",
             "title": "Value",
             "type": "string"
           }
@@ -1399,6 +1430,9 @@
               "pagerduty_service",
               "pagerduty_team",
               "pagerduty_priority",
+              "sentry_project",
+              "sentry_environment",
+              "sentry_level",
               "github_repo",
               "gitlab_repo",
               "azure_devops_repo",
@@ -1506,7 +1540,7 @@
           },
           "script_check_available": {
             "default": false,
-            "description": "Whether this organization can configure a script Preflight check (the automation-code-step rollout). When false the script_check field is rejected with 403.",
+            "description": "Whether this organization can configure a script check (the automation-code-step rollout). When false the script_check field is rejected with 403.",
             "title": "Script Check Available",
             "type": "boolean"
           },
@@ -1584,13 +1618,22 @@
       },
       "AutomationScriptCheckRequest": {
         "additionalProperties": false,
-        "description": "The automation's Preflight check configuration. On update the whole\ngroup is replaced; ``enabled`` alone may be omitted to keep its state.",
+        "description": "The automation's Preflight check configuration. On update the whole\ngroup is replaced; ``enabled`` and ``personal_secret_names`` may be omitted\nto keep their current state.",
         "properties": {
           "enabled": {
             "description": "Whether the script gates the automation's runs. Omitted keeps the current state; a new configuration starts enabled.",
             "nullable": true,
             "title": "Enabled",
             "type": "boolean"
+          },
+          "personal_secret_names": {
+            "description": "Personal secrets (owned by or granted via secret.use to the effective run-as identity) exposed to the script as environment variables. Omitting on update preserves the stored list; pass [] to clear. Requires running as Creator or a non-default service user; does not require manage-org-secrets. Excludes TOTP seeds and browser cookies. Must not overlap secret_names.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Personal Secret Names",
+            "type": "array"
           },
           "runtime": {
             "description": "Script runtime. One of: python, node, bash.",
@@ -1977,12 +2020,27 @@
         "additionalProperties": false,
         "properties": {
           "channel_id": {
-            "description": "Slack channel ID for a channel Devin is a member of. Automation dispatch status pings are posted there.",
+            "description": "Slack channel ID for a channel Devin is a member of. Run event notifications are posted there.",
             "title": "Channel Id",
             "type": "string"
           },
+          "events": {
+            "description": "Run events that trigger this notification. When set, events is authoritative and when is retained for compatibility.",
+            "items": {
+              "enum": [
+                "start_success",
+                "end_success",
+                "failed"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "nullable": true,
+            "title": "Events",
+            "type": "array"
+          },
           "when": {
-            "description": "Which automation dispatch outcomes send a status ping.",
+            "description": "Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.",
             "enum": [
               "always",
               "dispatch_failed",
@@ -2129,6 +2187,42 @@
           "channel_id"
         ],
         "title": "AutomationTeamsChannel",
+        "type": "object"
+      },
+      "AutomationTeamsNotification": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_id": {
+            "description": "Conversation id of a channel in that team.",
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "events": {
+            "description": "Run events that post to this Microsoft Teams channel.",
+            "items": {
+              "enum": [
+                "start_success",
+                "end_success",
+                "failed"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          },
+          "team_id": {
+            "description": "Entra group id of a team the Devin app is installed in on the organization's Microsoft Teams connection.",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "events",
+          "team_id",
+          "channel_id"
+        ],
+        "title": "AutomationTeamsNotification",
         "type": "object"
       },
       "AutomationTemplateResponse": {
@@ -2327,6 +2421,7 @@
               "gitlab:issue_note",
               "gitlab:push",
               "gitlab:pipeline",
+              "gitlab:deployment",
               "azure_devops:pull_request",
               "azure_devops:pull_request_comment",
               "azure_devops:push",
@@ -2366,6 +2461,16 @@
               "pagerduty:incident_acknowledged",
               "pagerduty:incident_resolved",
               "pagerduty:incident_updated",
+              "sentry:issue_created",
+              "sentry:issue_resolved",
+              "sentry:issue_assigned",
+              "sentry:issue_unresolved",
+              "sentry:issue_ignored",
+              "sentry:alert_triggered",
+              "sentry:error_created",
+              "sentry:comment",
+              "sentry:seer",
+              "sentry:preprod_artifact",
               "webhook:incoming",
               "webhook:managed",
               "snapshot_build:completed",
@@ -2427,6 +2532,7 @@
               "gitlab:issue_note",
               "gitlab:push",
               "gitlab:pipeline",
+              "gitlab:deployment",
               "azure_devops:pull_request",
               "azure_devops:pull_request_comment",
               "azure_devops:push",
@@ -2466,6 +2572,16 @@
               "pagerduty:incident_acknowledged",
               "pagerduty:incident_resolved",
               "pagerduty:incident_updated",
+              "sentry:issue_created",
+              "sentry:issue_resolved",
+              "sentry:issue_assigned",
+              "sentry:issue_unresolved",
+              "sentry:issue_ignored",
+              "sentry:alert_triggered",
+              "sentry:error_created",
+              "sentry:comment",
+              "sentry:seer",
+              "sentry:preprod_artifact",
               "webhook:incoming",
               "webhook:managed",
               "snapshot_build:completed",
@@ -2639,7 +2755,7 @@
           },
           "script_check": {
             "$ref": "#/components/schemas/AutomationScriptCheckRequest",
-            "description": "Replace the automation's script Preflight check (script, runtime, timeout, secrets, enabled state). Omitted keeps the current one; null is rejected, disable it with enabled=false instead.",
+            "description": "Replace the automation's script check (script, runtime, timeout, secrets, enabled state). Omitted keeps the current one; null is rejected, disable it with enabled=false instead.",
             "title": "Script Check"
           },
           "security_profile": {
@@ -3143,6 +3259,15 @@
             "title": "Git Access Level",
             "type": "string"
           },
+          "local_hands": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileLocalHands"
+              }
+            ],
+            "description": "Local Hands for sessions under this profile. null = Local Hands is off. An object = sessions may run commands and read and write files on a user's machine, plus the tools set to true in the object. Local Hands can reach network destinations that this profile does not allow.",
+            "nullable": true
+          },
           "mcp_config": {
             "allOf": [
               {
@@ -3236,6 +3361,7 @@
           "enforcement_level",
           "devin_mcp_read_only",
           "remove_github_cli_token",
+          "local_hands",
           "created_at",
           "updated_at"
         ],
@@ -4310,7 +4436,7 @@
           },
           "source": {
             "default": "slack",
-            "description": "Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.",
+            "description": "Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon, incident_io, sentry, github, gitlab or azure_devops.",
             "enum": [
               "slack",
               "pagerduty",
@@ -4320,13 +4446,17 @@
               "linear",
               "jira",
               "pylon",
-              "incident_io"
+              "incident_io",
+              "sentry",
+              "github",
+              "gitlab",
+              "azure_devops"
             ],
             "title": "Source",
             "type": "string"
           },
           "source_channel_id": {
-            "description": "First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon or incident.io responders.",
+            "description": "First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon, incident.io, Sentry or git provider responders.",
             "title": "Source Channel Id",
             "type": "string"
           },
@@ -4365,7 +4495,7 @@
             "type": "string"
           },
           "triggers": {
-            "description": "Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.",
+            "description": "Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Sentry responders: sentry:issue_created / sentry:alert_triggered triggers (no write-back). GitHub, GitLab and Azure DevOps responders: that provider's CI triggers (github:check_run, github:workflow_run, gitlab:pipeline, azure_devops:build) and issue triggers (github:issues, gitlab:issue), no write-back. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.",
             "items": {
               "$ref": "#/components/schemas/OncallTriggerResponse"
             },
@@ -4544,6 +4674,25 @@
             "title": "Available Devin Modes",
             "type": "array"
           },
+          "available_preview_devin_modes": {
+            "description": "Research previews session_settings.devin_mode accepts on responders (not incidents or release watchers) right now; each needs session_settings.fallback_devin_mode.",
+            "items": {
+              "enum": [
+                "normal",
+                "fast",
+                "lite",
+                "ultra",
+                "fusion",
+                "fast-ultra",
+                "swe-2-medium",
+                "swe-2-high",
+                "swe-2-max"
+              ],
+              "type": "string"
+            },
+            "title": "Available Preview Devin Modes",
+            "type": "array"
+          },
           "default_devin_mode": {
             "description": "Mode applied to new responders / incidents when session_settings.devin_mode is omitted: the best of ultra > fusion > normal the organization can use, or null when none of those is available and sessions inherit the organization default.",
             "enum": [
@@ -4556,6 +4705,20 @@
             ],
             "nullable": true,
             "title": "Default Devin Mode",
+            "type": "string"
+          },
+          "default_fallback_devin_mode": {
+            "description": "Stable mode to prefill a responder's session_settings.fallback_devin_mode with when a research preview is selected; null when none is available.",
+            "enum": [
+              "normal",
+              "fast",
+              "lite",
+              "ultra",
+              "fusion",
+              "fast-ultra"
+            ],
+            "nullable": true,
+            "title": "Default Fallback Devin Mode",
             "type": "string"
           },
           "default_net_policy": {
@@ -4571,6 +4734,12 @@
             "description": "Runbook applied when a responder's runbook is blank.",
             "title": "Default Runbook",
             "type": "string"
+          },
+          "git_responders_enabled": {
+            "default": false,
+            "description": "Whether git provider responders (GitHub, GitLab and Azure DevOps CI and issue triggers) are enabled; `sources` lists the events this organization can use.",
+            "title": "Git Responders Enabled",
+            "type": "boolean"
           },
           "incident_io_connected": {
             "default": false,
@@ -4610,6 +4779,12 @@
             ],
             "description": "Security profile governing this organization's automation sessions (responders included), or null when none applies.",
             "nullable": true
+          },
+          "sentry_connected": {
+            "default": false,
+            "description": "Whether Sentry responders (sentry:issue_created / sentry:alert_triggered triggers) are available: the account has a Sentry connection and the feature is enabled.",
+            "title": "Sentry Connected",
+            "type": "boolean"
           },
           "slack_connected": {
             "description": "Whether the organization has a Slack connection.",
@@ -4681,10 +4856,27 @@
       },
       "OncallSessionSettings-Input": {
         "additionalProperties": false,
-        "description": "Per-session settings for the sessions a responder / incident spawns.",
+        "description": "Per-session settings for the sessions a responder spawns.",
         "properties": {
           "devin_mode": {
-            "description": "Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.",
+            "description": "Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.",
+            "enum": [
+              "normal",
+              "fast",
+              "lite",
+              "ultra",
+              "fusion",
+              "fast-ultra",
+              "swe-2-medium",
+              "swe-2-high",
+              "swe-2-max"
+            ],
+            "nullable": true,
+            "title": "Devin Mode",
+            "type": "string"
+          },
+          "fallback_devin_mode": {
+            "description": "Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.",
             "enum": [
               "normal",
               "fast",
@@ -4694,7 +4886,7 @@
               "fast-ultra"
             ],
             "nullable": true,
-            "title": "Devin Mode",
+            "title": "Fallback Devin Mode",
             "type": "string"
           },
           "net_policy": {
@@ -4712,10 +4904,27 @@
       },
       "OncallSessionSettings-Output": {
         "additionalProperties": false,
-        "description": "Per-session settings for the sessions a responder / incident spawns.",
+        "description": "Per-session settings for the sessions a responder spawns.",
         "properties": {
           "devin_mode": {
-            "description": "Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.",
+            "description": "Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.",
+            "enum": [
+              "normal",
+              "fast",
+              "lite",
+              "ultra",
+              "fusion",
+              "fast-ultra",
+              "swe-2-medium",
+              "swe-2-high",
+              "swe-2-max"
+            ],
+            "nullable": true,
+            "title": "Devin Mode",
+            "type": "string"
+          },
+          "fallback_devin_mode": {
+            "description": "Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.",
             "enum": [
               "normal",
               "fast",
@@ -4725,7 +4934,7 @@
               "fast-ultra"
             ],
             "nullable": true,
-            "title": "Devin Mode",
+            "title": "Fallback Devin Mode",
             "type": "string"
           },
           "net_policy": {
@@ -4751,10 +4960,26 @@
               "lite",
               "ultra",
               "fusion",
-              "fast-ultra"
+              "fast-ultra",
+              "swe-2-medium",
+              "swe-2-high",
+              "swe-2-max"
             ],
             "nullable": true,
             "title": "Devin Mode",
+            "type": "string"
+          },
+          "fallback_devin_mode": {
+            "enum": [
+              "normal",
+              "fast",
+              "lite",
+              "ultra",
+              "fusion",
+              "fast-ultra"
+            ],
+            "nullable": true,
+            "title": "Fallback Devin Mode",
             "type": "string"
           },
           "net_policy": {
@@ -4946,7 +5171,15 @@
               "incident_io:alert_resolved",
               "incident_io:incident_created",
               "incident_io:status_changed",
-              "incident_io:severity_changed"
+              "incident_io:severity_changed",
+              "sentry:issue_created",
+              "sentry:alert_triggered",
+              "github:check_run",
+              "github:workflow_run",
+              "github:issues",
+              "gitlab:pipeline",
+              "gitlab:issue",
+              "azure_devops:build"
             ],
             "title": "Event Type",
             "type": "string"
@@ -7032,6 +7265,15 @@
             "title": "Git Access Level",
             "type": "string"
           },
+          "local_hands": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileLocalHands"
+              }
+            ],
+            "description": "Omitted or null = Local Hands is off.",
+            "nullable": true
+          },
           "mcp_config": {
             "allOf": [
               {
@@ -7154,8 +7396,8 @@
           "profile_scope": {
             "description": "Owning scope of the pinned profile. Set only when selection is 'profile'; an org default may pin an enterprise-shared profile.",
             "enum": [
-              "org",
-              "enterprise"
+              "enterprise",
+              "org"
             ],
             "nullable": true,
             "title": "Profile Scope",
@@ -7217,6 +7459,25 @@
           "ipv6"
         ],
         "title": "SecurityProfileIpv6Destination",
+        "type": "object"
+      },
+      "SecurityProfileLocalHands": {
+        "additionalProperties": false,
+        "properties": {
+          "browser": {
+            "default": false,
+            "description": "When true, sessions may control the user's browser through Local Hands. The browser acts on each site where the user is signed in.",
+            "title": "Browser",
+            "type": "boolean"
+          },
+          "computer": {
+            "default": false,
+            "description": "When true, sessions may control the desktop of the user's machine through Local Hands.",
+            "title": "Computer",
+            "type": "boolean"
+          }
+        },
+        "title": "SecurityProfileLocalHands",
         "type": "object"
       },
       "SecurityProfileMcpConfig": {
@@ -7294,6 +7555,15 @@
             ],
             "title": "Git Access Level",
             "type": "string"
+          },
+          "local_hands": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileLocalHands"
+              }
+            ],
+            "description": "Local Hands for sessions under this profile. null = Local Hands is off. An object = sessions may run commands and read and write files on a user's machine, plus the tools set to true in the object. Local Hands can reach network destinations that this profile does not allow.",
+            "nullable": true
           },
           "mcp_config": {
             "allOf": [
@@ -7392,6 +7662,7 @@
           "enforcement_level",
           "devin_mcp_read_only",
           "remove_github_cli_token",
+          "local_hands",
           "created_at",
           "updated_at",
           "org_id"
@@ -7545,7 +7816,7 @@
       },
       "SecurityProfileUpdateRequest": {
         "additionalProperties": false,
-        "description": "PATCH semantics: omitted fields are left unchanged; explicit null\nclears the nullable fields (net_policy, mcp_config, slack_channel_access,\nslack_dm_scope, teams_channel_access, teams_dm_scope,\nteams_group_chat_scope) and is rejected for the others.",
+        "description": "PATCH semantics: omitted fields are left unchanged; explicit null\nclears the nullable fields (net_policy, mcp_config, local_hands (null\nturns Local Hands off), slack_channel_access,\nslack_dm_scope, teams_channel_access, teams_dm_scope,\nteams_group_chat_scope) and is rejected for the others.",
         "properties": {
           "devin_mcp_read_only": {
             "nullable": true,
@@ -7569,6 +7840,14 @@
             "nullable": true,
             "title": "Git Access Level",
             "type": "string"
+          },
+          "local_hands": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityProfileLocalHands"
+              }
+            ],
+            "nullable": true
           },
           "mcp_config": {
             "allOf": [
@@ -7719,10 +7998,21 @@
             "nullable": true
           },
           "role_id": {
-            "description": "Role to assign the service user at this scope.",
+            "description": "Single role to assign instead of role_ids.",
             "nullable": true,
             "title": "Role Id",
             "type": "string"
+          },
+          "role_ids": {
+            "description": "Roles to assign instead of role_id.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "nullable": true,
+            "title": "Role Ids",
+            "type": "array"
           }
         },
         "title": "ServiceUserUpdateRequest",
@@ -7731,13 +8021,23 @@
       "ServiceUserUpdateRoleRequest": {
         "properties": {
           "role_id": {
+            "description": "Single role to assign instead of role_ids.",
+            "nullable": true,
             "title": "Role Id",
             "type": "string"
+          },
+          "role_ids": {
+            "description": "Roles to assign instead of role_id.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "nullable": true,
+            "title": "Role Ids",
+            "type": "array"
           }
         },
-        "required": [
-          "role_id"
-        ],
         "title": "ServiceUserUpdateRoleRequest",
         "type": "object"
       },
@@ -7939,6 +8239,38 @@
           "role_id"
         ],
         "title": "UserUpdateRoleRequest",
+        "type": "object"
+      },
+      "WebhookIpAccessListResponse": {
+        "properties": {
+          "ip_ranges": {
+            "description": "Extra CIDR ranges allowed only for incoming automation webhook calls, additive to the account IP access list. Webhook enforcement applies only while the account IP access list is non-empty, so these ranges have no effect on their own.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ip Ranges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ip_ranges"
+        ],
+        "title": "WebhookIpAccessListResponse",
+        "type": "object"
+      },
+      "WebhookIpAccessListUpdateRequest": {
+        "properties": {
+          "ip_ranges": {
+            "description": "Replacement webhook CIDR ranges; omit to leave unchanged, pass an empty list or null to clear.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Ip Ranges",
+            "type": "array"
+          }
+        },
+        "title": "WebhookIpAccessListUpdateRequest",
         "type": "object"
       }
     },
@@ -10867,6 +11199,18 @@
               "description": "Filter by exact email address",
               "nullable": true,
               "title": "Email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by the user's subject identifier at the identity provider (SAML NameID or OIDC `sub`) on any of the account's SSO connections. Use it to resolve a user by their SSO identity instead of their email address, which can differ from the email on their Devin profile.",
+            "in": "query",
+            "name": "idp_subject",
+            "required": false,
+            "schema": {
+              "description": "Filter by the user's subject identifier at the identity provider (SAML NameID or OIDC `sub`) on any of the account's SSO connections. Use it to resolve a user by their SSO identity instead of their email address, which can differ from the email on their Devin profile.",
+              "nullable": true,
+              "title": "Idp Subject",
               "type": "string"
             }
           }
@@ -22954,6 +23298,178 @@
         "summary": "Pin the org to a specific successful build",
         "tags": [
           "snapshot_setup"
+        ]
+      }
+    },
+    "/v3beta1/enterprise/ip-access-list/webhooks": {
+      "get": {
+        "description": "Return the webhook-specific additive IP ranges.",
+        "operationId": "handle_get_webhook_ip_access_list_v3beta1_enterprise_ip_access_list_webhooks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookIpAccessListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get webhook IP access list settings",
+        "tags": [
+          "ip-access-list"
+        ]
+      },
+      "put": {
+        "description": "Update the webhook-specific additive IP ranges.\n\nOmitted fields are left unchanged; an empty or null ``ip_ranges`` clears\nthe webhook-specific ranges.",
+        "operationId": "handle_update_webhook_ip_access_list_v3beta1_enterprise_ip_access_list_webhooks_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookIpAccessListUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookIpAccessListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Update webhook IP access list settings",
+        "tags": [
+          "ip-access-list"
         ]
       }
     },

@@ -20,10 +20,16 @@ resource "devin_ip_access_list" "test" {
 // checkIPAccessList asserts the API's IP access list contains exactly the
 // given ranges (order-independent).
 func checkIPAccessList(t *testing.T, want []string) resource.TestCheckFunc {
+	return checkIPRangesAt(t, enterpriseIPAccessListPath, want)
+}
+
+// checkIPRangesAt asserts the ip_ranges returned by the given API path are
+// exactly the given ranges (order-independent).
+func checkIPRangesAt(t *testing.T, path string, want []string) resource.TestCheckFunc {
 	return func(_ *terraform.State) error {
-		status, parsed := testAccAPIRequest(t, http.MethodGet, "/v3/enterprise/ip-access-list", nil)
+		status, parsed := testAccAPIRequest(t, http.MethodGet, path, nil)
 		if status != http.StatusOK {
-			return fmt.Errorf("GET ip-access-list returned %d", status)
+			return fmt.Errorf("GET %s returned %d", path, status)
 		}
 		raw, _ := parsed["ip_ranges"].([]any)
 		got := map[string]bool{}

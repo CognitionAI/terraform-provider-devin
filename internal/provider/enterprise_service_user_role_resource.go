@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 
 	"github.com/cognitionai/terraform-provider-devin/internal/api"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -10,10 +11,25 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/oapi-codegen/nullable"
 )
 
 var _ resource.Resource = &enterpriseServiceUserRoleResource{}
 var _ resource.ResourceWithImportState = &enterpriseServiceUserRoleResource{}
+
+func serviceUserRoleForScope(assignments []api.RoleAssignment, orgID types.String) (*api.Role, error) {
+	var role *api.Role
+	for _, assignment := range assignments {
+		if !stringFromNullable(assignment.OrgID).Equal(orgID) {
+			continue
+		}
+		if role != nil {
+			return nil, errors.New("this resource manages one role, but the service user has multiple roles in this scope; use the API to manage the full role set")
+		}
+		role = &assignment.Role
+	}
+	return role, nil
+}
 
 type enterpriseServiceUserRoleResource struct {
 	client *Client
@@ -68,7 +84,7 @@ func (r *enterpriseServiceUserRoleResource) Create(ctx context.Context, req reso
 		return
 	}
 
-	body := api.ServiceUserUpdateRoleRequest{RoleID: plan.RoleID.ValueString()}
+	body := api.ServiceUserUpdateRoleRequest{RoleID: nullable.NewNullableWithValue(plan.RoleID.ValueString())}
 	var result api.ServiceUser
 	if err := r.client.Post(ctx, enterpriseMemberServiceUserPath(plan.ServiceUserID.ValueString()), body, &result); err != nil {
 		resp.Diagnostics.AddError("Failed to assign enterprise service user role", err.Error())
@@ -96,12 +112,16 @@ func (r *enterpriseServiceUserRoleResource) Read(ctx context.Context, req resour
 		return
 	}
 
-	role, found := roleForScope(result.RoleAssignments, types.StringNull())
-	if !found {
+	role, err := serviceUserRoleForScope(result.RoleAssignments, types.StringNull())
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to read enterprise service user role", err.Error())
+		return
+	}
+	if role == nil {
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.RoleID = refreshedRoleID(state.RoleID, role)
+	state.RoleID = refreshedRoleID(state.RoleID, *role)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -112,7 +132,7 @@ func (r *enterpriseServiceUserRoleResource) Update(ctx context.Context, req reso
 		return
 	}
 
-	body := api.ServiceUserUpdateRoleRequest{RoleID: plan.RoleID.ValueString()}
+	body := api.ServiceUserUpdateRoleRequest{RoleID: nullable.NewNullableWithValue(plan.RoleID.ValueString())}
 	var result api.ServiceUser
 	if err := r.client.Patch(ctx, enterpriseMemberServiceUserPath(plan.ServiceUserID.ValueString()), body, &result); err != nil {
 		resp.Diagnostics.AddError("Failed to update enterprise service user role", err.Error())

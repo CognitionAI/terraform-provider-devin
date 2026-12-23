@@ -3,12 +3,12 @@
 page_title: "devin_oncall_responder Resource - devin"
 subcategory: ""
 description: |-
-  Manages a Devin Oncall responder: an auto-triage automation that watches one alert source (Slack channels or user-group mentions, Microsoft Teams channels, PagerDuty incidents, or an incoming webhook) and starts a triage session for each new alert. The triggers/tools/limits/session_settings/session groups are JSON-encoded (use jsonencode(...)); their configured values are authoritative and out-of-band edits to them are not detected as drift. The devin_oncall_schemas data source documents the supported trigger event types and condition fields.
+  Manages a Devin Oncall responder: an automation that triages events from one source, such as Slack, Microsoft Teams, PagerDuty, an incoming webhook, or a recurring schedule. The triggers/tools/limits/session_settings/session groups are JSON-encoded (use jsonencode(...)); their configured values are authoritative and out-of-band edits to them are not detected as drift. The devin_oncall_schemas data source documents the supported trigger event types and condition fields.
 ---
 
 # devin_oncall_responder (Resource)
 
-Manages a Devin Oncall responder: an auto-triage automation that watches one alert source (Slack channels or user-group mentions, Microsoft Teams channels, PagerDuty incidents, or an incoming webhook) and starts a triage session for each new alert. The triggers/tools/limits/session_settings/session groups are JSON-encoded (use jsonencode(...)); their configured values are authoritative and out-of-band edits to them are not detected as drift. The devin_oncall_schemas data source documents the supported trigger event types and condition fields.
+Manages a Devin Oncall responder: an automation that triages events from one source, such as Slack, Microsoft Teams, PagerDuty, an incoming webhook, or a recurring schedule. The triggers/tools/limits/session_settings/session groups are JSON-encoded (use jsonencode(...)); their configured values are authoritative and out-of-band edits to them are not detected as drift. The devin_oncall_schemas data source documents the supported trigger event types and condition fields.
 
 ## Example Usage
 
@@ -144,9 +144,9 @@ output "grafana_webhook_secret" {
 # Many teams with for_each: one responder per team from a single map.
 locals {
   oncall_teams = {
-    payments = { channel = "C0PAYMENTS", service_user = "service-user-payments" }
-    search   = { channel = "C0SEARCH", service_user = "service-user-search" }
-    infra    = { channel = "C0INFRA", service_user = "service-user-infra" }
+    payments = { channel = "C0PAYMENTS", service_user = "service-user-e18cd426ebfe446baf857e62db65e1c3" }
+    search   = { channel = "C0SEARCH", service_user = "service-user-fed023f2555b4bd4aa9095de66465142" }
+    infra    = { channel = "C0INFRA", service_user = "service-user-4a9b1c2d3e4f5061728394a5b6c7d8e9" }
   }
 }
 
@@ -178,7 +178,7 @@ resource "devin_oncall_responder" "team" {
 
 - `name` (String) Responder name.
 - `org_id` (String) Organization ID that owns this responder.
-- `triggers` (String) JSON-encoded array of triggers (use jsonencode(...)). Each trigger has event_type ('slack:message', 'slack:usergroup_mentioned', 'teams:message', a 'pagerduty:incident_*' event, 'webhook:incoming', or 'webhook:managed') and optional conditions (two-level any/all envelope of {field, operator, value}). All triggers of a responder use one provider; every Slack group needs a channel restriction; every teams:message group needs team_id eq and channel_id eq/in; webhook:incoming must be the only trigger and has no conditions; webhook:managed must be the only trigger and requires managed_webhook_id; pagerduty:* triggers need pagerduty_connection_id.
+- `triggers` (String) JSON-encoded array of triggers (use jsonencode(...)). Each trigger has an event_type (for example, 'slack:message', 'slack:usergroup_mentioned', 'teams:message', a 'pagerduty:incident_*' event, 'webhook:incoming', 'webhook:managed', or 'schedule:recurring') and optional conditions (two-level any/all envelope of {field, operator, value}). All triggers of a responder use one source; every Slack group needs a channel restriction; every teams:message group needs team_id eq and channel_id eq/in; webhook:incoming must be the only trigger and has no conditions; webhook:managed must be the only trigger and requires managed_webhook_id; pagerduty:* triggers need pagerduty_connection_id. A scheduled responder takes exactly one schedule:recurring trigger with one condition: field rrule, operator matches, and a valid RRULE string as the value. Check devin_oncall_schemas.sources for availability.
 
 ### Optional
 
@@ -200,7 +200,7 @@ resource "devin_oncall_responder" "team" {
 ### Read-Only
 
 - `responder_id` (String) Responder ID (assigned by Devin).
-- `source` (String) Alert source derived from the triggers: slack, teams, pagerduty, webhook, linear or jira.
+- `source` (String) Source derived from the triggers. For a scheduled responder, the value is 'schedule'.
 - `source_channel_id` (String) Primary watched channel (Slack/Teams responders); empty for other sources.
 - `webhook_secret` (String, Sensitive) Secret alerting systems send in the X-Webhook-Secret header. Returned only when minted, so it is preserved in state across updates.
 - `webhook_url` (String) Inbox URL alerting systems POST to; set only for webhook:incoming responders.

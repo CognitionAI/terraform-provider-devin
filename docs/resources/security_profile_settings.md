@@ -75,5 +75,5 @@ Read-Only:
 Import is supported using the following syntax:
 
 ```shell
-terraform import devin_security_profile_settings.engineering org-123
+terraform import devin_security_profile_settings.engineering org-e2a868a8a12a4c53809dea41fbf7ee99
 ```

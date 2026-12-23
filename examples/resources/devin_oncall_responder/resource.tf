@@ -129,9 +129,9 @@ output "grafana_webhook_secret" {
 # Many teams with for_each: one responder per team from a single map.
 locals {
   oncall_teams = {
-    payments = { channel = "C0PAYMENTS", service_user = "service-user-payments" }
-    search   = { channel = "C0SEARCH", service_user = "service-user-search" }
-    infra    = { channel = "C0INFRA", service_user = "service-user-infra" }
+    payments = { channel = "C0PAYMENTS", service_user = "service-user-e18cd426ebfe446baf857e62db65e1c3" }
+    search   = { channel = "C0SEARCH", service_user = "service-user-fed023f2555b4bd4aa9095de66465142" }
+    infra    = { channel = "C0INFRA", service_user = "service-user-4a9b1c2d3e4f5061728394a5b6c7d8e9" }
   }
 }
 

@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/oapi-codegen/nullable"
 )
 
 var _ resource.Resource = &orgServiceUserRoleResource{}
@@ -78,7 +79,7 @@ func (r *orgServiceUserRoleResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	body := api.ServiceUserUpdateRoleRequest{RoleID: plan.RoleID.ValueString()}
+	body := api.ServiceUserUpdateRoleRequest{RoleID: nullable.NewNullableWithValue(plan.RoleID.ValueString())}
 	var result api.ServiceUser
 	if err := r.client.Post(ctx, r.assignmentPath(plan), body, &result); err != nil {
 		resp.Diagnostics.AddError("Failed to assign org service user role", err.Error())
@@ -108,12 +109,16 @@ func (r *orgServiceUserRoleResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	role, found := roleForScope(result.RoleAssignments, state.OrgID)
-	if !found {
+	role, err := serviceUserRoleForScope(result.RoleAssignments, state.OrgID)
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to read org service user role", err.Error())
+		return
+	}
+	if role == nil {
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.RoleID = refreshedRoleID(state.RoleID, role)
+	state.RoleID = refreshedRoleID(state.RoleID, *role)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -124,7 +129,7 @@ func (r *orgServiceUserRoleResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	body := api.ServiceUserUpdateRoleRequest{RoleID: plan.RoleID.ValueString()}
+	body := api.ServiceUserUpdateRoleRequest{RoleID: nullable.NewNullableWithValue(plan.RoleID.ValueString())}
 	var result api.ServiceUser
 	if err := r.client.Patch(ctx, r.assignmentPath(plan), body, &result); err != nil {
 		resp.Diagnostics.AddError("Failed to update org service user role", err.Error())

@@ -32,6 +32,12 @@ import (
 //   - request fields the endpoint rejects for this scope;
 //   - bulk-request wrappers (the provider issues single-item requests).
 var ignoredFields = map[string]map[string]string{
+	"enterprise_service_user_role_resource.go": {
+		"role_ids": "single-role resource sends role_id instead of the bulk alternative",
+	},
+	"org_service_user_role_resource.go": {
+		"role_ids": "single-role resource sends role_id instead of the bulk alternative",
+	},
 	"enterprise_knowledge_note_resource.go": {
 		"folder_id":   "rejected by enterprise notes endpoint (400); folders are org-level only",
 		"org_id":      "enterprise notes are account-scoped; org_id is read-only/derived",
@@ -140,6 +146,8 @@ var ignoredFields = map[string]map[string]string{
 		"timeout_seconds": "member of AutomationScriptCheckRequest, carried inside the JSON-encoded " +
 			"'script_check' attribute",
 		"secret_names": "member of AutomationScriptCheckRequest, carried inside the JSON-encoded " +
+			"'script_check' attribute",
+		"personal_secret_names": "member of AutomationScriptCheckRequest, carried inside the JSON-encoded " +
 			"'script_check' attribute",
 	},
 	"oncall_responder_resource.go": {

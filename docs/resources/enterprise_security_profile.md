@@ -40,6 +40,7 @@ resource "devin_enterprise_security_profile" "baseline" {
 - `devin_mcp_read_only` (Boolean) When true, sessions may only call read-only Devin MCP tools. Defaults to `false`.
 - `enforcement_level` (String) Enforcement level: `recommended` (can be overridden by descendant bindings) or `mandatory` (floor that descendant policies only narrow). Defaults to `recommended`.
 - `git_access_level` (String) Git access level for sessions governed by this profile: `read_only` or `read_write`. Defaults to `read_write`.
+- `local_hands` (Attributes) Local Hands for sessions under this profile. Omit (or set to null) to turn Local Hands off. When set, sessions may run commands and read and write files on a user's machine, plus the tools set to `true` in the object. Local Hands can reach network destinations that this profile does not allow. (see [below for nested schema](#nestedatt--local_hands))
 - `mcp_config` (Attributes) MCP server allowlist for sessions governed by this profile. Omit (or set to null) for no MCP opinion. (see [below for nested schema](#nestedatt--mcp_config))
 - `remove_github_cli_token` (Boolean) When true, the GitHub CLI token is removed from the session machine, preventing direct GitHub API access. Defaults to `true`.
 - `slack_channel_access` (Attributes) Ceiling on the Slack channels sessions governed by this profile may read and post in. Omit (or set to null) for no opinion. (see [below for nested schema](#nestedatt--slack_channel_access))
@@ -68,6 +69,15 @@ Optional:
 - `ipv4` (String) Allowed IPv4 address or CIDR range.
 - `ipv6` (String) Allowed IPv6 address or CIDR range.
 
+
+
+<a id="nestedatt--local_hands"></a>
+### Nested Schema for `local_hands`
+
+Optional:
+
+- `browser` (Boolean) When true, sessions may control the user's browser through Local Hands. The browser acts on each site where the user is signed in. Defaults to `false`.
+- `computer` (Boolean) When true, sessions may control the desktop of the user's machine through Local Hands. Defaults to `false`.
 
 
 <a id="nestedatt--mcp_config"></a>
@@ -123,5 +133,5 @@ Required:
 Import is supported using the following syntax:
 
 ```shell
-terraform import devin_enterprise_security_profile.baseline prof-456
+terraform import devin_enterprise_security_profile.baseline security-profile-24364480e58149da814b3aa2b3d0aa31
 ```

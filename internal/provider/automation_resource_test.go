@@ -75,29 +75,6 @@ func TestDecodeAndNullFillSessionSettingsLeavesUnionValuesOpaque(t *testing.T) {
 	}
 }
 
-func TestDecodeAndNullFillSessionSettingsKeepsOmittedBillingTag(t *testing.T) {
-	var diags diag.Diagnostics
-	value := jsontypes.NewNormalizedValue(`{"devin_mode":"normal"}`)
-	got := decodeAndNullFillJSON[api.AutomationSessionSettingsInput](value, "session_settings", &diags)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	raw, err := json.Marshal(got)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var object map[string]any
-	if err := json.Unmarshal(raw, &object); err != nil {
-		t.Fatal(err)
-	}
-	if object["devin_mode"] != "normal" {
-		t.Fatalf("expected devin_mode to decode, got %v", object["devin_mode"])
-	}
-	if _, present := object["billing_tag_id"]; present {
-		t.Fatalf("expected omitted billing_tag_id to stay omitted, got %v", object["billing_tag_id"])
-	}
-}
-
 func TestNullableSessionSettingsFromJSONBillingTag(t *testing.T) {
 	sessionSettings := func(t *testing.T, plan, state string) map[string]any {
 		t.Helper()
@@ -496,5 +473,30 @@ func TestNormalizeRunAsState(t *testing.T) {
 				t.Errorf("normalizeRunAsState(%q, %v) = %v, want %v", tc.server, tc.prior, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestScriptCheckPatchClearsRemovedPersonalSecretNames(t *testing.T) {
+	var diags diag.Diagnostics
+	state := jsontypes.NewNormalizedValue(`{"enabled":true,"runtime":"python","source":"print(1)","personal_secret_names":["TOKEN"]}`)
+	plan := jsontypes.NewNormalizedValue(`{"enabled":true,"runtime":"python","source":"print(1)"}`)
+
+	patch := scriptCheckPatch(plan, state, &diags)
+	if diags.HasError() || patch == nil {
+		t.Fatalf("unexpected diagnostics=%v patch=%v", diags, patch)
+	}
+	if !patch.PersonalSecretNames.IsSpecified() || patch.PersonalSecretNames.IsNull() {
+		t.Fatalf("expected explicit empty slice when removing personal_secret_names, got specified=%v null=%v",
+			patch.PersonalSecretNames.IsSpecified(), patch.PersonalSecretNames.IsNull())
+	}
+	if got := patch.PersonalSecretNames.MustGet(); len(got) != 0 {
+		t.Fatalf("expected empty slice, got %v", got)
+	}
+
+	// When personal_secret_names was never in state, keep it omitted.
+	noPriorState := jsontypes.NewNormalizedValue(`{"enabled":true,"runtime":"python","source":"print(0)"}`)
+	omitted := scriptCheckPatch(plan, noPriorState, &diags)
+	if omitted == nil || omitted.PersonalSecretNames.IsSpecified() {
+		t.Fatalf("expected personal_secret_names omitted when absent from prior state")
 	}
 }

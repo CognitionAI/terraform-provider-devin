@@ -47,6 +47,13 @@ const (
 	AutomationCreateRequestTeamsReplyAccessTeamsUsers AutomationCreateRequestTeamsReplyAccess = "teams_users"
 )
 
+// Defines values for AutomationEmailNotificationEvents.
+const (
+	AutomationEmailNotificationEventsEndSuccess   AutomationEmailNotificationEvents = "end_success"
+	AutomationEmailNotificationEventsFailed       AutomationEmailNotificationEvents = "failed"
+	AutomationEmailNotificationEventsStartSuccess AutomationEmailNotificationEvents = "start_success"
+)
+
 // Defines values for AutomationEmailNotificationWhen.
 const (
 	AutomationEmailNotificationWhenAlways            AutomationEmailNotificationWhen = "always"
@@ -192,6 +199,9 @@ const (
 	AutomationSchemaFieldDefTypePylonTag                AutomationSchemaFieldDefType = "pylon_tag"
 	AutomationSchemaFieldDefTypeRrule                   AutomationSchemaFieldDefType = "rrule"
 	AutomationSchemaFieldDefTypeSelect                  AutomationSchemaFieldDefType = "select"
+	AutomationSchemaFieldDefTypeSentryEnvironment       AutomationSchemaFieldDefType = "sentry_environment"
+	AutomationSchemaFieldDefTypeSentryLevel             AutomationSchemaFieldDefType = "sentry_level"
+	AutomationSchemaFieldDefTypeSentryProject           AutomationSchemaFieldDefType = "sentry_project"
 	AutomationSchemaFieldDefTypeSlackChannel            AutomationSchemaFieldDefType = "slack_channel"
 	AutomationSchemaFieldDefTypeSlackReaction           AutomationSchemaFieldDefType = "slack_reaction"
 	AutomationSchemaFieldDefTypeSlackUser               AutomationSchemaFieldDefType = "slack_user"
@@ -259,6 +269,13 @@ const (
 	AutomationSessionSlackConfigModePostUpdates   AutomationSessionSlackConfigMode = "post_updates"
 )
 
+// Defines values for AutomationSlackNotificationEvents.
+const (
+	AutomationSlackNotificationEventsEndSuccess   AutomationSlackNotificationEvents = "end_success"
+	AutomationSlackNotificationEventsFailed       AutomationSlackNotificationEvents = "failed"
+	AutomationSlackNotificationEventsStartSuccess AutomationSlackNotificationEvents = "start_success"
+)
+
 // Defines values for AutomationSlackNotificationWhen.
 const (
 	AutomationSlackNotificationWhenAlways            AutomationSlackNotificationWhen = "always"
@@ -291,6 +308,13 @@ const (
 	StartsWith    AutomationStringConditionOperator = "starts_with"
 )
 
+// Defines values for AutomationTeamsNotificationEvents.
+const (
+	AutomationTeamsNotificationEventsEndSuccess   AutomationTeamsNotificationEvents = "end_success"
+	AutomationTeamsNotificationEventsFailed       AutomationTeamsNotificationEvents = "failed"
+	AutomationTeamsNotificationEventsStartSuccess AutomationTeamsNotificationEvents = "start_success"
+)
+
 // Defines values for AutomationToolsSlackDmScope.
 const (
 	AutomationToolsSlackDmScopeOrgMembers AutomationToolsSlackDmScope = "org_members"
@@ -320,6 +344,7 @@ const (
 	AutomationTriggerRequestInputEventTypeGithubPullRequestReviewComment        AutomationTriggerRequestInputEventType = "github:pull_request_review_comment"
 	AutomationTriggerRequestInputEventTypeGithubPush                            AutomationTriggerRequestInputEventType = "github:push"
 	AutomationTriggerRequestInputEventTypeGithubWorkflowRun                     AutomationTriggerRequestInputEventType = "github:workflow_run"
+	AutomationTriggerRequestInputEventTypeGitlabDeployment                      AutomationTriggerRequestInputEventType = "gitlab:deployment"
 	AutomationTriggerRequestInputEventTypeGitlabIssue                           AutomationTriggerRequestInputEventType = "gitlab:issue"
 	AutomationTriggerRequestInputEventTypeGitlabIssueNote                       AutomationTriggerRequestInputEventType = "gitlab:issue_note"
 	AutomationTriggerRequestInputEventTypeGitlabMergeRequest                    AutomationTriggerRequestInputEventType = "gitlab:merge_request"
@@ -354,6 +379,16 @@ const (
 	AutomationTriggerRequestInputEventTypePylonIssueTagAdded                    AutomationTriggerRequestInputEventType = "pylon:issue_tag_added"
 	AutomationTriggerRequestInputEventTypeScheduleRecurring                     AutomationTriggerRequestInputEventType = "schedule:recurring"
 	AutomationTriggerRequestInputEventTypeSecurityThreatPublished               AutomationTriggerRequestInputEventType = "security_threat:published"
+	AutomationTriggerRequestInputEventTypeSentryAlertTriggered                  AutomationTriggerRequestInputEventType = "sentry:alert_triggered"
+	AutomationTriggerRequestInputEventTypeSentryComment                         AutomationTriggerRequestInputEventType = "sentry:comment"
+	AutomationTriggerRequestInputEventTypeSentryErrorCreated                    AutomationTriggerRequestInputEventType = "sentry:error_created"
+	AutomationTriggerRequestInputEventTypeSentryIssueAssigned                   AutomationTriggerRequestInputEventType = "sentry:issue_assigned"
+	AutomationTriggerRequestInputEventTypeSentryIssueCreated                    AutomationTriggerRequestInputEventType = "sentry:issue_created"
+	AutomationTriggerRequestInputEventTypeSentryIssueIgnored                    AutomationTriggerRequestInputEventType = "sentry:issue_ignored"
+	AutomationTriggerRequestInputEventTypeSentryIssueResolved                   AutomationTriggerRequestInputEventType = "sentry:issue_resolved"
+	AutomationTriggerRequestInputEventTypeSentryIssueUnresolved                 AutomationTriggerRequestInputEventType = "sentry:issue_unresolved"
+	AutomationTriggerRequestInputEventTypeSentryPreprodArtifact                 AutomationTriggerRequestInputEventType = "sentry:preprod_artifact"
+	AutomationTriggerRequestInputEventTypeSentrySeer                            AutomationTriggerRequestInputEventType = "sentry:seer"
 	AutomationTriggerRequestInputEventTypeSlackAppMentioned                     AutomationTriggerRequestInputEventType = "slack:app_mentioned"
 	AutomationTriggerRequestInputEventTypeSlackMessage                          AutomationTriggerRequestInputEventType = "slack:message"
 	AutomationTriggerRequestInputEventTypeSlackReactionAdded                    AutomationTriggerRequestInputEventType = "slack:reaction_added"
@@ -383,6 +418,7 @@ const (
 	AutomationTriggerRequestOutputEventTypeGithubPullRequestReviewComment        AutomationTriggerRequestOutputEventType = "github:pull_request_review_comment"
 	AutomationTriggerRequestOutputEventTypeGithubPush                            AutomationTriggerRequestOutputEventType = "github:push"
 	AutomationTriggerRequestOutputEventTypeGithubWorkflowRun                     AutomationTriggerRequestOutputEventType = "github:workflow_run"
+	AutomationTriggerRequestOutputEventTypeGitlabDeployment                      AutomationTriggerRequestOutputEventType = "gitlab:deployment"
 	AutomationTriggerRequestOutputEventTypeGitlabIssue                           AutomationTriggerRequestOutputEventType = "gitlab:issue"
 	AutomationTriggerRequestOutputEventTypeGitlabIssueNote                       AutomationTriggerRequestOutputEventType = "gitlab:issue_note"
 	AutomationTriggerRequestOutputEventTypeGitlabMergeRequest                    AutomationTriggerRequestOutputEventType = "gitlab:merge_request"
@@ -417,6 +453,16 @@ const (
 	AutomationTriggerRequestOutputEventTypePylonIssueTagAdded                    AutomationTriggerRequestOutputEventType = "pylon:issue_tag_added"
 	AutomationTriggerRequestOutputEventTypeScheduleRecurring                     AutomationTriggerRequestOutputEventType = "schedule:recurring"
 	AutomationTriggerRequestOutputEventTypeSecurityThreatPublished               AutomationTriggerRequestOutputEventType = "security_threat:published"
+	AutomationTriggerRequestOutputEventTypeSentryAlertTriggered                  AutomationTriggerRequestOutputEventType = "sentry:alert_triggered"
+	AutomationTriggerRequestOutputEventTypeSentryComment                         AutomationTriggerRequestOutputEventType = "sentry:comment"
+	AutomationTriggerRequestOutputEventTypeSentryErrorCreated                    AutomationTriggerRequestOutputEventType = "sentry:error_created"
+	AutomationTriggerRequestOutputEventTypeSentryIssueAssigned                   AutomationTriggerRequestOutputEventType = "sentry:issue_assigned"
+	AutomationTriggerRequestOutputEventTypeSentryIssueCreated                    AutomationTriggerRequestOutputEventType = "sentry:issue_created"
+	AutomationTriggerRequestOutputEventTypeSentryIssueIgnored                    AutomationTriggerRequestOutputEventType = "sentry:issue_ignored"
+	AutomationTriggerRequestOutputEventTypeSentryIssueResolved                   AutomationTriggerRequestOutputEventType = "sentry:issue_resolved"
+	AutomationTriggerRequestOutputEventTypeSentryIssueUnresolved                 AutomationTriggerRequestOutputEventType = "sentry:issue_unresolved"
+	AutomationTriggerRequestOutputEventTypeSentryPreprodArtifact                 AutomationTriggerRequestOutputEventType = "sentry:preprod_artifact"
+	AutomationTriggerRequestOutputEventTypeSentrySeer                            AutomationTriggerRequestOutputEventType = "sentry:seer"
 	AutomationTriggerRequestOutputEventTypeSlackAppMentioned                     AutomationTriggerRequestOutputEventType = "slack:app_mentioned"
 	AutomationTriggerRequestOutputEventTypeSlackMessage                          AutomationTriggerRequestOutputEventType = "slack:message"
 	AutomationTriggerRequestOutputEventTypeSlackReactionAdded                    AutomationTriggerRequestOutputEventType = "slack:reaction_added"
@@ -569,15 +615,19 @@ const (
 
 // Defines values for OncallResponderResponseSource.
 const (
-	IncidentIo OncallResponderResponseSource = "incident_io"
-	Jira       OncallResponderResponseSource = "jira"
-	Linear     OncallResponderResponseSource = "linear"
-	Pagerduty  OncallResponderResponseSource = "pagerduty"
-	Pylon      OncallResponderResponseSource = "pylon"
-	Schedule   OncallResponderResponseSource = "schedule"
-	Slack      OncallResponderResponseSource = "slack"
-	Teams      OncallResponderResponseSource = "teams"
-	Webhook    OncallResponderResponseSource = "webhook"
+	AzureDevops OncallResponderResponseSource = "azure_devops"
+	Github      OncallResponderResponseSource = "github"
+	Gitlab      OncallResponderResponseSource = "gitlab"
+	IncidentIo  OncallResponderResponseSource = "incident_io"
+	Jira        OncallResponderResponseSource = "jira"
+	Linear      OncallResponderResponseSource = "linear"
+	Pagerduty   OncallResponderResponseSource = "pagerduty"
+	Pylon       OncallResponderResponseSource = "pylon"
+	Schedule    OncallResponderResponseSource = "schedule"
+	Sentry      OncallResponderResponseSource = "sentry"
+	Slack       OncallResponderResponseSource = "slack"
+	Teams       OncallResponderResponseSource = "teams"
+	Webhook     OncallResponderResponseSource = "webhook"
 )
 
 // Defines values for OncallResponderResponseTeamsReplyAccess.
@@ -615,6 +665,19 @@ const (
 	OncallSchemasResponseAvailableDevinModesUltra     OncallSchemasResponseAvailableDevinModes = "ultra"
 )
 
+// Defines values for OncallSchemasResponseAvailablePreviewDevinModes.
+const (
+	OncallSchemasResponseAvailablePreviewDevinModesFast       OncallSchemasResponseAvailablePreviewDevinModes = "fast"
+	OncallSchemasResponseAvailablePreviewDevinModesFastUltra  OncallSchemasResponseAvailablePreviewDevinModes = "fast-ultra"
+	OncallSchemasResponseAvailablePreviewDevinModesFusion     OncallSchemasResponseAvailablePreviewDevinModes = "fusion"
+	OncallSchemasResponseAvailablePreviewDevinModesLite       OncallSchemasResponseAvailablePreviewDevinModes = "lite"
+	OncallSchemasResponseAvailablePreviewDevinModesNormal     OncallSchemasResponseAvailablePreviewDevinModes = "normal"
+	OncallSchemasResponseAvailablePreviewDevinModesSwe2High   OncallSchemasResponseAvailablePreviewDevinModes = "swe-2-high"
+	OncallSchemasResponseAvailablePreviewDevinModesSwe2Max    OncallSchemasResponseAvailablePreviewDevinModes = "swe-2-max"
+	OncallSchemasResponseAvailablePreviewDevinModesSwe2Medium OncallSchemasResponseAvailablePreviewDevinModes = "swe-2-medium"
+	OncallSchemasResponseAvailablePreviewDevinModesUltra      OncallSchemasResponseAvailablePreviewDevinModes = "ultra"
+)
+
 // Defines values for OncallSchemasResponseDefaultDevinMode.
 const (
 	OncallSchemasResponseDefaultDevinModeFast      OncallSchemasResponseDefaultDevinMode = "fast"
@@ -625,6 +688,16 @@ const (
 	OncallSchemasResponseDefaultDevinModeUltra     OncallSchemasResponseDefaultDevinMode = "ultra"
 )
 
+// Defines values for OncallSchemasResponseDefaultFallbackDevinMode.
+const (
+	OncallSchemasResponseDefaultFallbackDevinModeFast      OncallSchemasResponseDefaultFallbackDevinMode = "fast"
+	OncallSchemasResponseDefaultFallbackDevinModeFastUltra OncallSchemasResponseDefaultFallbackDevinMode = "fast-ultra"
+	OncallSchemasResponseDefaultFallbackDevinModeFusion    OncallSchemasResponseDefaultFallbackDevinMode = "fusion"
+	OncallSchemasResponseDefaultFallbackDevinModeLite      OncallSchemasResponseDefaultFallbackDevinMode = "lite"
+	OncallSchemasResponseDefaultFallbackDevinModeNormal    OncallSchemasResponseDefaultFallbackDevinMode = "normal"
+	OncallSchemasResponseDefaultFallbackDevinModeUltra     OncallSchemasResponseDefaultFallbackDevinMode = "ultra"
+)
+
 // Defines values for OncallSchemasResponseUpdateSemantics.
 const (
 	MergePatch OncallSchemasResponseUpdateSemantics = "merge_patch"
@@ -632,32 +705,71 @@ const (
 
 // Defines values for OncallSessionSettingsInputDevinMode.
 const (
-	OncallSessionSettingsInputDevinModeFast      OncallSessionSettingsInputDevinMode = "fast"
-	OncallSessionSettingsInputDevinModeFastUltra OncallSessionSettingsInputDevinMode = "fast-ultra"
-	OncallSessionSettingsInputDevinModeFusion    OncallSessionSettingsInputDevinMode = "fusion"
-	OncallSessionSettingsInputDevinModeLite      OncallSessionSettingsInputDevinMode = "lite"
-	OncallSessionSettingsInputDevinModeNormal    OncallSessionSettingsInputDevinMode = "normal"
-	OncallSessionSettingsInputDevinModeUltra     OncallSessionSettingsInputDevinMode = "ultra"
+	OncallSessionSettingsInputDevinModeFast       OncallSessionSettingsInputDevinMode = "fast"
+	OncallSessionSettingsInputDevinModeFastUltra  OncallSessionSettingsInputDevinMode = "fast-ultra"
+	OncallSessionSettingsInputDevinModeFusion     OncallSessionSettingsInputDevinMode = "fusion"
+	OncallSessionSettingsInputDevinModeLite       OncallSessionSettingsInputDevinMode = "lite"
+	OncallSessionSettingsInputDevinModeNormal     OncallSessionSettingsInputDevinMode = "normal"
+	OncallSessionSettingsInputDevinModeSwe2High   OncallSessionSettingsInputDevinMode = "swe-2-high"
+	OncallSessionSettingsInputDevinModeSwe2Max    OncallSessionSettingsInputDevinMode = "swe-2-max"
+	OncallSessionSettingsInputDevinModeSwe2Medium OncallSessionSettingsInputDevinMode = "swe-2-medium"
+	OncallSessionSettingsInputDevinModeUltra      OncallSessionSettingsInputDevinMode = "ultra"
+)
+
+// Defines values for OncallSessionSettingsInputFallbackDevinMode.
+const (
+	OncallSessionSettingsInputFallbackDevinModeFast      OncallSessionSettingsInputFallbackDevinMode = "fast"
+	OncallSessionSettingsInputFallbackDevinModeFastUltra OncallSessionSettingsInputFallbackDevinMode = "fast-ultra"
+	OncallSessionSettingsInputFallbackDevinModeFusion    OncallSessionSettingsInputFallbackDevinMode = "fusion"
+	OncallSessionSettingsInputFallbackDevinModeLite      OncallSessionSettingsInputFallbackDevinMode = "lite"
+	OncallSessionSettingsInputFallbackDevinModeNormal    OncallSessionSettingsInputFallbackDevinMode = "normal"
+	OncallSessionSettingsInputFallbackDevinModeUltra     OncallSessionSettingsInputFallbackDevinMode = "ultra"
 )
 
 // Defines values for OncallSessionSettingsOutputDevinMode.
 const (
-	OncallSessionSettingsOutputDevinModeFast      OncallSessionSettingsOutputDevinMode = "fast"
-	OncallSessionSettingsOutputDevinModeFastUltra OncallSessionSettingsOutputDevinMode = "fast-ultra"
-	OncallSessionSettingsOutputDevinModeFusion    OncallSessionSettingsOutputDevinMode = "fusion"
-	OncallSessionSettingsOutputDevinModeLite      OncallSessionSettingsOutputDevinMode = "lite"
-	OncallSessionSettingsOutputDevinModeNormal    OncallSessionSettingsOutputDevinMode = "normal"
-	OncallSessionSettingsOutputDevinModeUltra     OncallSessionSettingsOutputDevinMode = "ultra"
+	OncallSessionSettingsOutputDevinModeFast       OncallSessionSettingsOutputDevinMode = "fast"
+	OncallSessionSettingsOutputDevinModeFastUltra  OncallSessionSettingsOutputDevinMode = "fast-ultra"
+	OncallSessionSettingsOutputDevinModeFusion     OncallSessionSettingsOutputDevinMode = "fusion"
+	OncallSessionSettingsOutputDevinModeLite       OncallSessionSettingsOutputDevinMode = "lite"
+	OncallSessionSettingsOutputDevinModeNormal     OncallSessionSettingsOutputDevinMode = "normal"
+	OncallSessionSettingsOutputDevinModeSwe2High   OncallSessionSettingsOutputDevinMode = "swe-2-high"
+	OncallSessionSettingsOutputDevinModeSwe2Max    OncallSessionSettingsOutputDevinMode = "swe-2-max"
+	OncallSessionSettingsOutputDevinModeSwe2Medium OncallSessionSettingsOutputDevinMode = "swe-2-medium"
+	OncallSessionSettingsOutputDevinModeUltra      OncallSessionSettingsOutputDevinMode = "ultra"
+)
+
+// Defines values for OncallSessionSettingsOutputFallbackDevinMode.
+const (
+	OncallSessionSettingsOutputFallbackDevinModeFast      OncallSessionSettingsOutputFallbackDevinMode = "fast"
+	OncallSessionSettingsOutputFallbackDevinModeFastUltra OncallSessionSettingsOutputFallbackDevinMode = "fast-ultra"
+	OncallSessionSettingsOutputFallbackDevinModeFusion    OncallSessionSettingsOutputFallbackDevinMode = "fusion"
+	OncallSessionSettingsOutputFallbackDevinModeLite      OncallSessionSettingsOutputFallbackDevinMode = "lite"
+	OncallSessionSettingsOutputFallbackDevinModeNormal    OncallSessionSettingsOutputFallbackDevinMode = "normal"
+	OncallSessionSettingsOutputFallbackDevinModeUltra     OncallSessionSettingsOutputFallbackDevinMode = "ultra"
 )
 
 // Defines values for OncallSessionSettingsPatchDevinMode.
 const (
-	Fast      OncallSessionSettingsPatchDevinMode = "fast"
-	FastUltra OncallSessionSettingsPatchDevinMode = "fast-ultra"
-	Fusion    OncallSessionSettingsPatchDevinMode = "fusion"
-	Lite      OncallSessionSettingsPatchDevinMode = "lite"
-	Normal    OncallSessionSettingsPatchDevinMode = "normal"
-	Ultra     OncallSessionSettingsPatchDevinMode = "ultra"
+	OncallSessionSettingsPatchDevinModeFast       OncallSessionSettingsPatchDevinMode = "fast"
+	OncallSessionSettingsPatchDevinModeFastUltra  OncallSessionSettingsPatchDevinMode = "fast-ultra"
+	OncallSessionSettingsPatchDevinModeFusion     OncallSessionSettingsPatchDevinMode = "fusion"
+	OncallSessionSettingsPatchDevinModeLite       OncallSessionSettingsPatchDevinMode = "lite"
+	OncallSessionSettingsPatchDevinModeNormal     OncallSessionSettingsPatchDevinMode = "normal"
+	OncallSessionSettingsPatchDevinModeSwe2High   OncallSessionSettingsPatchDevinMode = "swe-2-high"
+	OncallSessionSettingsPatchDevinModeSwe2Max    OncallSessionSettingsPatchDevinMode = "swe-2-max"
+	OncallSessionSettingsPatchDevinModeSwe2Medium OncallSessionSettingsPatchDevinMode = "swe-2-medium"
+	OncallSessionSettingsPatchDevinModeUltra      OncallSessionSettingsPatchDevinMode = "ultra"
+)
+
+// Defines values for OncallSessionSettingsPatchFallbackDevinMode.
+const (
+	OncallSessionSettingsPatchFallbackDevinModeFast      OncallSessionSettingsPatchFallbackDevinMode = "fast"
+	OncallSessionSettingsPatchFallbackDevinModeFastUltra OncallSessionSettingsPatchFallbackDevinMode = "fast-ultra"
+	OncallSessionSettingsPatchFallbackDevinModeFusion    OncallSessionSettingsPatchFallbackDevinMode = "fusion"
+	OncallSessionSettingsPatchFallbackDevinModeLite      OncallSessionSettingsPatchFallbackDevinMode = "lite"
+	OncallSessionSettingsPatchFallbackDevinModeNormal    OncallSessionSettingsPatchFallbackDevinMode = "normal"
+	OncallSessionSettingsPatchFallbackDevinModeUltra     OncallSessionSettingsPatchFallbackDevinMode = "ultra"
 )
 
 // Defines values for OncallToolsSlackDmScope.
@@ -684,6 +796,12 @@ const (
 
 // Defines values for OncallTriggerRequestEventType.
 const (
+	AzureDevopsBuild              OncallTriggerRequestEventType = "azure_devops:build"
+	GithubCheckRun                OncallTriggerRequestEventType = "github:check_run"
+	GithubIssues                  OncallTriggerRequestEventType = "github:issues"
+	GithubWorkflowRun             OncallTriggerRequestEventType = "github:workflow_run"
+	GitlabIssue                   OncallTriggerRequestEventType = "gitlab:issue"
+	GitlabPipeline                OncallTriggerRequestEventType = "gitlab:pipeline"
 	IncidentIoAlertCreated        OncallTriggerRequestEventType = "incident_io:alert_created"
 	IncidentIoAlertResolved       OncallTriggerRequestEventType = "incident_io:alert_resolved"
 	IncidentIoIncidentCreated     OncallTriggerRequestEventType = "incident_io:incident_created"
@@ -708,6 +826,8 @@ const (
 	PylonIssueStatusChanged       OncallTriggerRequestEventType = "pylon:issue_status_changed"
 	PylonIssueTagAdded            OncallTriggerRequestEventType = "pylon:issue_tag_added"
 	ScheduleRecurring             OncallTriggerRequestEventType = "schedule:recurring"
+	SentryAlertTriggered          OncallTriggerRequestEventType = "sentry:alert_triggered"
+	SentryIssueCreated            OncallTriggerRequestEventType = "sentry:issue_created"
 	SlackAppMentioned             OncallTriggerRequestEventType = "slack:app_mentioned"
 	SlackMessage                  OncallTriggerRequestEventType = "slack:message"
 	SlackUsergroupMentioned       OncallTriggerRequestEventType = "slack:usergroup_mentioned"
@@ -971,11 +1091,11 @@ const (
 
 // Defines values for ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus.
 const (
-	Cancelled ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "cancelled"
-	Failed    ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "failed"
-	Pending   ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "pending"
-	Running   ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "running"
-	Succeeded ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "succeeded"
+	ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatusCancelled ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "cancelled"
+	ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatusFailed    ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "failed"
+	ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatusPending   ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "pending"
+	ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatusRunning   ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "running"
+	ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatusSucceeded ListOrgBuildsV3OrganizationsOrgIDSnapshotSetupBuildsGetParamsStatus = "succeeded"
 )
 
 // Defines values for HandleListServiceUserAPIKeysV3Beta1EnterpriseServiceUsersServiceUserIDAPIKeysGetParamsStatus.
@@ -1110,7 +1230,7 @@ type AutomationCreateRequest struct {
 	// RunAs Required: explicitly choose the identity spawned sessions run under (organization, creator, or service_user).
 	RunAs AutomationCreateRequest_RunAs `json:"run_as"`
 
-	// ScriptCheck Optional script Preflight check: a script that runs before the actions and decides per trigger whether to proceed, skip, or fan out. Validated and written with the automation.
+	// ScriptCheck Optional script check (a script Preflight check): a script that runs before the actions and decides per trigger whether to proceed, skip, or fan out. Validated and written with the automation.
 	ScriptCheck nullable.Nullable[AutomationScriptCheckRequest] `json:"script_check,omitempty"`
 
 	// SecurityProfile The automation's own security-profile binding; omitted = inherit from the org/enterprise. Requires the security-profile management permission.
@@ -1151,12 +1271,23 @@ type AutomationCreateRequestTeamsReplyAccess string
 
 // AutomationEmailNotification defines model for AutomationEmailNotification.
 type AutomationEmailNotification struct {
-	// Recipients null = the automation creator; required for service-user-created automations.
-	Recipients nullable.Nullable[[]string]     `json:"recipients,omitempty"`
-	When       AutomationEmailNotificationWhen `json:"when"`
+	// Events Run events that trigger this notification. When set, events is authoritative and when is retained for compatibility.
+	Events nullable.Nullable[[]AutomationEmailNotificationEvents] `json:"events,omitempty"`
+
+	// IncludeFinalResponse Include the session's agent response in run-end emails.
+	IncludeFinalResponse *bool `json:"include_final_response,omitempty"`
+
+	// Recipients Additional email recipients. Not yet available; must be null, which notifies the automation creator.
+	Recipients nullable.Nullable[[]string] `json:"recipients,omitempty"`
+
+	// When Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.
+	When AutomationEmailNotificationWhen `json:"when"`
 }
 
-// AutomationEmailNotificationWhen defines model for AutomationEmailNotification.When.
+// AutomationEmailNotificationEvents defines model for AutomationEmailNotification.Events.
+type AutomationEmailNotificationEvents string
+
+// AutomationEmailNotificationWhen Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.
 type AutomationEmailNotificationWhen string
 
 // AutomationEmptyCondition Unary operator: matches on the field's emptiness; `value` carries no data.
@@ -1332,8 +1463,10 @@ type AutomationNetPolicy_Allow_Item struct {
 
 // AutomationNotifications defines model for AutomationNotifications.
 type AutomationNotifications struct {
+	// Email Email notifications to the automation creator. Not available to service-user credentials (such as Terraform); use slack or teams instead.
 	Email nullable.Nullable[AutomationEmailNotification] `json:"email,omitempty"`
 	Slack nullable.Nullable[AutomationSlackNotification] `json:"slack,omitempty"`
+	Teams nullable.Nullable[AutomationTeamsNotification] `json:"teams,omitempty"`
 }
 
 // AutomationNumericCondition defines model for AutomationNumericCondition.
@@ -1374,7 +1507,7 @@ type AutomationRecurrenceCondition struct {
 	Field    string                                `json:"field"`
 	Operator AutomationRecurrenceConditionOperator `json:"operator"`
 
-	// Value iCalendar RRULE for schedule:recurring's rrule field, e.g. FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0
+	// Value iCalendar RRULE for schedule:recurring's rrule field, e.g. FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0. Supports UNTIL or canonical uppercase COUNT (COUNT=1 one-time; COUNT=2..1000 counts scheduled slots when enabled for the organization, with a non-1970 DTSTART). COUNT above 1 applies to automations and reminders only; Devin Oncall schedule responders and code scans accept COUNT=1 only.
 	Value string `json:"value"`
 }
 
@@ -1512,7 +1645,7 @@ type AutomationSchemasResponse struct {
 	// DefaultNetPolicy Network policy clients should start new automations from: the deployment's Git Manager-only policy (add only the destinations the task requires), or null when the governing security profile (see security_profile) has a network policy. In that case sessions use the profile's policy; omit session_settings.net_policy unless the task must restrict further.
 	DefaultNetPolicy nullable.Nullable[AutomationNetPolicy] `json:"default_net_policy"`
 
-	// ScriptCheckAvailable Whether this organization can configure a script Preflight check (the automation-code-step rollout). When false the script_check field is rejected with 403.
+	// ScriptCheckAvailable Whether this organization can configure a script check (the automation-code-step rollout). When false the script_check field is rejected with 403.
 	ScriptCheckAvailable *bool `json:"script_check_available,omitempty"`
 
 	// SecurityProfile Security profile governing this organization's automation sessions, or null when none applies.
@@ -1548,10 +1681,14 @@ type AutomationSchemasSecurityProfile struct {
 }
 
 // AutomationScriptCheckRequest The automation's Preflight check configuration. On update the whole
-// group is replaced; “enabled“ alone may be omitted to keep its state.
+// group is replaced; “enabled“ and “personal_secret_names“ may be omitted
+// to keep their current state.
 type AutomationScriptCheckRequest struct {
 	// Enabled Whether the script gates the automation's runs. Omitted keeps the current state; a new configuration starts enabled.
 	Enabled nullable.Nullable[bool] `json:"enabled,omitempty"`
+
+	// PersonalSecretNames Personal secrets (owned by or granted via secret.use to the effective run-as identity) exposed to the script as environment variables. Omitting on update preserves the stored list; pass [] to clear. Requires running as Creator or a non-default service user; does not require manage-org-secrets. Excludes TOTP seeds and browser cookies. Must not overlap secret_names.
+	PersonalSecretNames nullable.Nullable[[]string] `json:"personal_secret_names,omitempty"`
 
 	// Runtime Script runtime. One of: python, node, bash.
 	Runtime string `json:"runtime"`
@@ -1706,14 +1843,20 @@ type AutomationSlackMonitorConfig struct {
 
 // AutomationSlackNotification defines model for AutomationSlackNotification.
 type AutomationSlackNotification struct {
-	// ChannelID Slack channel ID for a channel Devin is a member of. Automation dispatch status pings are posted there.
+	// ChannelID Slack channel ID for a channel Devin is a member of. Run event notifications are posted there.
 	ChannelID string `json:"channel_id"`
 
-	// When Which automation dispatch outcomes send a status ping.
+	// Events Run events that trigger this notification. When set, events is authoritative and when is retained for compatibility.
+	Events nullable.Nullable[[]AutomationSlackNotificationEvents] `json:"events,omitempty"`
+
+	// When Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.
 	When AutomationSlackNotificationWhen `json:"when"`
 }
 
-// AutomationSlackNotificationWhen Which automation dispatch outcomes send a status ping.
+// AutomationSlackNotificationEvents defines model for AutomationSlackNotification.Events.
+type AutomationSlackNotificationEvents string
+
+// AutomationSlackNotificationWhen Legacy dispatch-outcome filter. Required for compatibility; events is authoritative when set.
 type AutomationSlackNotificationWhen string
 
 // AutomationStartSessionActionInput defines model for AutomationStartSessionAction-Input.
@@ -1767,6 +1910,21 @@ type AutomationTeamsChannel struct {
 	// TeamID Entra group id of the Microsoft Teams team, or '*'.
 	TeamID string `json:"team_id"`
 }
+
+// AutomationTeamsNotification defines model for AutomationTeamsNotification.
+type AutomationTeamsNotification struct {
+	// ChannelID Conversation id of a channel in that team.
+	ChannelID string `json:"channel_id"`
+
+	// Events Run events that post to this Microsoft Teams channel.
+	Events []AutomationTeamsNotificationEvents `json:"events"`
+
+	// TeamID Entra group id of a team the Devin app is installed in on the organization's Microsoft Teams connection.
+	TeamID string `json:"team_id"`
+}
+
+// AutomationTeamsNotificationEvents defines model for AutomationTeamsNotification.Events.
+type AutomationTeamsNotificationEvents string
 
 // AutomationTemplateResponse defines model for AutomationTemplateResponse.
 type AutomationTemplateResponse struct {
@@ -1900,7 +2058,8 @@ type AutomationUpdateRequest struct {
 	RunAs nullable.Nullable[AutomationUpdateRequest_RunAs] `json:"run_as,omitempty"`
 
 	// ScriptCheck The automation's Preflight check configuration. On update the whole
-	// group is replaced; ``enabled`` alone may be omitted to keep its state.
+	// group is replaced; ``enabled`` and ``personal_secret_names`` may be omitted
+	// to keep their current state.
 	ScriptCheck *AutomationScriptCheckRequest `json:"script_check,omitempty"`
 
 	// SecurityProfile The automation's own security-profile binding: a profile_id pins that profile, {"profile_id": null} records an explicit opt-out, and explicit null reverts to inheriting from the org/enterprise. Requires the security-profile management permission.
@@ -2097,6 +2256,9 @@ type EnterpriseSecurityProfileResponse struct {
 	// EnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
 	EnforcementLevel EnterpriseSecurityProfileResponseEnforcementLevel `json:"enforcement_level"`
 	GitAccessLevel   EnterpriseSecurityProfileResponseGitAccessLevel   `json:"git_access_level"`
+
+	// LocalHands Local Hands for sessions under this profile. null = Local Hands is off. An object = sessions may run commands and read and write files on a user's machine, plus the tools set to true in the object. Local Hands can reach network destinations that this profile does not allow.
+	LocalHands nullable.Nullable[SecurityProfileLocalHands] `json:"local_hands"`
 
 	// McpConfig null = this profile has no MCP opinion.
 	McpConfig nullable.Nullable[SecurityProfileMcpConfig] `json:"mcp_config,omitempty"`
@@ -2466,10 +2628,10 @@ type OncallResponderResponse struct {
 	// SlackReplyAccess Who may reply into existing triage sessions from Slack threads: devin_users, slack_users (the organization's connected Slack workspaces), or external_slack_users (also Slack Connect users).
 	SlackReplyAccess *OncallResponderResponseSlackReplyAccess `json:"slack_reply_access,omitempty"`
 
-	// Source Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.
+	// Source Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon, incident_io, sentry, github, gitlab or azure_devops.
 	Source *OncallResponderResponseSource `json:"source,omitempty"`
 
-	// SourceChannelID First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon or incident.io responders.
+	// SourceChannelID First Slack or Teams channel the responder's triggers watch; empty for unscoped Slack, PagerDuty, webhook, schedule, Linear, Jira, Pylon, incident.io, Sentry or git provider responders.
 	SourceChannelID string `json:"source_channel_id"`
 
 	// TeamID Slack workspace id, or the Microsoft Teams team id of source_channel_id for Teams responders.
@@ -2482,7 +2644,7 @@ type OncallResponderResponse struct {
 	// TriageIssueType What the responder triages: alerts or bugs (see OncallResponderCreateRequest.triage_issue_type). Null for a legacy responder created without one.
 	TriageIssueType nullable.Nullable[OncallResponderResponseTriageIssueType] `json:"triage_issue_type,omitempty"`
 
-	// Triggers Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.
+	// Triggers Automation-style triggers, OR'd: the responder runs once when any trigger matches. Slack responders: slack:message / slack:usergroup_mentioned / slack:app_mentioned triggers. PagerDuty responders: pagerduty:* triggers. Teams responders: teams:message triggers. Linear responders: linear:* issue triggers. Jira responders: jira:* issue triggers. Pylon responders: pylon:* issue triggers. incident.io responders: incident_io:alert_* triggers (notes on the alert), or incident_io:incident_created / status_changed / severity_changed triggers (no write-back); not both. Sentry responders: sentry:issue_created / sentry:alert_triggered triggers (no write-back). GitHub, GitLab and Azure DevOps responders: that provider's CI triggers (github:check_run, github:workflow_run, gitlab:pipeline, azure_devops:build) and issue triggers (github:issues, gitlab:issue), no write-back. Webhook responders: one incoming or managed webhook trigger. Schedule responders: one schedule:recurring trigger with a recurrence rule.
 	Triggers  []OncallTriggerResponse `json:"triggers"`
 	UpdatedAt nullable.Nullable[int]  `json:"updated_at,omitempty"`
 
@@ -2498,7 +2660,7 @@ type OncallResponderResponse_RunAs struct {
 // OncallResponderResponseSlackReplyAccess Who may reply into existing triage sessions from Slack threads: devin_users, slack_users (the organization's connected Slack workspaces), or external_slack_users (also Slack Connect users).
 type OncallResponderResponseSlackReplyAccess string
 
-// OncallResponderResponseSource Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon or incident_io.
+// OncallResponderResponseSource Alert provider the responder triages: slack, pagerduty, webhook, schedule, teams, linear, jira, pylon, incident_io, sentry, github, gitlab or azure_devops.
 type OncallResponderResponseSource string
 
 // OncallResponderResponseTeamsReplyAccess Teams responders: who may reply into existing triage sessions from Teams threads: devin_users (linked Devin accounts only) or teams_users (anyone in the organization's connected Microsoft tenant; the default).
@@ -2557,14 +2719,23 @@ type OncallSchemasResponse struct {
 	// AvailableDevinModes Every mode the organization may set on responders / incidents (including fast and lite, which are never picked by default).
 	AvailableDevinModes []OncallSchemasResponseAvailableDevinModes `json:"available_devin_modes"`
 
+	// AvailablePreviewDevinModes Research previews session_settings.devin_mode accepts on responders (not incidents or release watchers) right now; each needs session_settings.fallback_devin_mode.
+	AvailablePreviewDevinModes *[]OncallSchemasResponseAvailablePreviewDevinModes `json:"available_preview_devin_modes,omitempty"`
+
 	// DefaultDevinMode Mode applied to new responders / incidents when session_settings.devin_mode is omitted: the best of ultra > fusion > normal the organization can use, or null when none of those is available and sessions inherit the organization default.
 	DefaultDevinMode nullable.Nullable[OncallSchemasResponseDefaultDevinMode] `json:"default_devin_mode"`
+
+	// DefaultFallbackDevinMode Stable mode to prefill a responder's session_settings.fallback_devin_mode with when a research preview is selected; null when none is available.
+	DefaultFallbackDevinMode nullable.Nullable[OncallSchemasResponseDefaultFallbackDevinMode] `json:"default_fallback_devin_mode,omitempty"`
 
 	// DefaultNetPolicy Network policy applied to a new responder when session_settings.net_policy is omitted: the deployment's Git Manager-only policy, or null when the governing security profile (see security_profile) has a network policy, in which case the responder inherits it and its sessions use the profile's policy.
 	DefaultNetPolicy nullable.Nullable[AutomationNetPolicy] `json:"default_net_policy"`
 
 	// DefaultRunbook Runbook applied when a responder's runbook is blank.
 	DefaultRunbook string `json:"default_runbook"`
+
+	// GitRespondersEnabled Whether git provider responders (GitHub, GitLab and Azure DevOps CI and issue triggers) are enabled; `sources` lists the events this organization can use.
+	GitRespondersEnabled *bool `json:"git_responders_enabled,omitempty"`
 
 	// IncidentIoConnected Whether incident.io responders (incident_io:alert_* triggers) are available: the account has an incident.io connection and the feature is enabled.
 	IncidentIoConnected *bool `json:"incident_io_connected,omitempty"`
@@ -2583,6 +2754,9 @@ type OncallSchemasResponse struct {
 
 	// SecurityProfile Security profile governing this organization's automation sessions (responders included), or null when none applies.
 	SecurityProfile nullable.Nullable[AutomationSchemasSecurityProfile] `json:"security_profile,omitempty"`
+
+	// SentryConnected Whether Sentry responders (sentry:issue_created / sentry:alert_triggered triggers) are available: the account has a Sentry connection and the feature is enabled.
+	SentryConnected *bool `json:"sentry_connected,omitempty"`
 
 	// SlackConnected Whether the organization has a Slack connection.
 	SlackConnected bool `json:"slack_connected"`
@@ -2603,8 +2777,14 @@ type OncallSchemasResponse struct {
 // OncallSchemasResponseAvailableDevinModes defines model for OncallSchemasResponse.AvailableDevinModes.
 type OncallSchemasResponseAvailableDevinModes string
 
+// OncallSchemasResponseAvailablePreviewDevinModes defines model for OncallSchemasResponse.AvailablePreviewDevinModes.
+type OncallSchemasResponseAvailablePreviewDevinModes string
+
 // OncallSchemasResponseDefaultDevinMode Mode applied to new responders / incidents when session_settings.devin_mode is omitted: the best of ultra > fusion > normal the organization can use, or null when none of those is available and sessions inherit the organization default.
 type OncallSchemasResponseDefaultDevinMode string
+
+// OncallSchemasResponseDefaultFallbackDevinMode Stable mode to prefill a responder's session_settings.fallback_devin_mode with when a research preview is selected; null when none is available.
+type OncallSchemasResponseDefaultFallbackDevinMode string
 
 // OncallSchemasResponseUpdateSemantics PATCH semantics: omitted fields / group members keep their stored values, explicit nulls clear, lists replace wholesale.
 type OncallSchemasResponseUpdateSemantics string
@@ -2616,38 +2796,54 @@ type OncallSessionConfig struct {
 	Tags nullable.Nullable[[]string] `json:"tags,omitempty"`
 }
 
-// OncallSessionSettingsInput Per-session settings for the sessions a responder / incident spawns.
+// OncallSessionSettingsInput Per-session settings for the sessions a responder spawns.
 type OncallSessionSettingsInput struct {
-	// DevinMode Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.
+	// DevinMode Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.
 	DevinMode nullable.Nullable[OncallSessionSettingsInputDevinMode] `json:"devin_mode,omitempty"`
 
+	// FallbackDevinMode Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.
+	FallbackDevinMode nullable.Nullable[OncallSessionSettingsInputFallbackDevinMode] `json:"fallback_devin_mode,omitempty"`
+
 	// NetPolicy Network policy for spawned sessions. Omitted on create = the deployment default (Git Manager-only) policy; explicit null = unrestricted.
 	NetPolicy nullable.Nullable[AutomationNetPolicy] `json:"net_policy,omitempty"`
 }
 
-// OncallSessionSettingsInputDevinMode Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.
+// OncallSessionSettingsInputDevinMode Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.
 type OncallSessionSettingsInputDevinMode string
 
-// OncallSessionSettingsOutput Per-session settings for the sessions a responder / incident spawns.
+// OncallSessionSettingsInputFallbackDevinMode Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.
+type OncallSessionSettingsInputFallbackDevinMode string
+
+// OncallSessionSettingsOutput Per-session settings for the sessions a responder spawns.
 type OncallSessionSettingsOutput struct {
-	// DevinMode Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.
+	// DevinMode Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.
 	DevinMode nullable.Nullable[OncallSessionSettingsOutputDevinMode] `json:"devin_mode,omitempty"`
+
+	// FallbackDevinMode Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.
+	FallbackDevinMode nullable.Nullable[OncallSessionSettingsOutputFallbackDevinMode] `json:"fallback_devin_mode,omitempty"`
 
 	// NetPolicy Network policy for spawned sessions. Omitted on create = the deployment default (Git Manager-only) policy; explicit null = unrestricted.
 	NetPolicy nullable.Nullable[AutomationNetPolicy] `json:"net_policy,omitempty"`
 }
 
-// OncallSessionSettingsOutputDevinMode Mode for spawned sessions: normal, fusion, fast, ultra, or lite. Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default.
+// OncallSessionSettingsOutputDevinMode Mode for spawned sessions: normal, fusion, fast, ultra, lite, or a research preview the organization can use (see schemas.available_devin_modes). Omitted on create = the best mode the run identity can spawn (Ultra, else Fusion, else Normal); explicit null = org default. Research previews require fallback_devin_mode.
 type OncallSessionSettingsOutputDevinMode string
+
+// OncallSessionSettingsOutputFallbackDevinMode Stable mode sessions start in when devin_mode is a research preview that is unavailable at run time. Required with a preview devin_mode (see schemas.default_fallback_devin_mode), rejected with a stable or null devin_mode; cleared with devin_mode.
+type OncallSessionSettingsOutputFallbackDevinMode string
 
 // OncallSessionSettingsPatch defines model for OncallSessionSettingsPatch.
 type OncallSessionSettingsPatch struct {
-	DevinMode nullable.Nullable[OncallSessionSettingsPatchDevinMode] `json:"devin_mode,omitempty"`
-	NetPolicy nullable.Nullable[AutomationNetPolicy]                 `json:"net_policy,omitempty"`
+	DevinMode         nullable.Nullable[OncallSessionSettingsPatchDevinMode]         `json:"devin_mode,omitempty"`
+	FallbackDevinMode nullable.Nullable[OncallSessionSettingsPatchFallbackDevinMode] `json:"fallback_devin_mode,omitempty"`
+	NetPolicy         nullable.Nullable[AutomationNetPolicy]                         `json:"net_policy,omitempty"`
 }
 
 // OncallSessionSettingsPatchDevinMode defines model for OncallSessionSettingsPatch.DevinMode.
 type OncallSessionSettingsPatchDevinMode string
+
+// OncallSessionSettingsPatchFallbackDevinMode defines model for OncallSessionSettingsPatch.FallbackDevinMode.
+type OncallSessionSettingsPatchFallbackDevinMode string
 
 // OncallTools Tools granted to spawned sessions; mirrors Automations “tools“.
 type OncallTools struct {
@@ -3400,8 +3596,11 @@ type SecurityProfileCreateRequest struct {
 	DevinMcpReadOnly *bool                                         `json:"devin_mcp_read_only,omitempty"`
 	EnforcementLevel *SecurityProfileCreateRequestEnforcementLevel `json:"enforcement_level,omitempty"`
 	GitAccessLevel   *SecurityProfileCreateRequestGitAccessLevel   `json:"git_access_level,omitempty"`
-	McpConfig        nullable.Nullable[SecurityProfileMcpConfig]   `json:"mcp_config,omitempty"`
-	Name             string                                        `json:"name"`
+
+	// LocalHands Omitted or null = Local Hands is off.
+	LocalHands nullable.Nullable[SecurityProfileLocalHands] `json:"local_hands,omitempty"`
+	McpConfig  nullable.Nullable[SecurityProfileMcpConfig]  `json:"mcp_config,omitempty"`
+	Name       string                                       `json:"name"`
 
 	// NetPolicy Omitted = an allow list containing only the git integration host (the same default the Security Profiles UI starts from); explicit null = this profile has no network opinion (it does NOT mean deny-all). Because the default allow list does not include api.github.com, a request with remove_github_cli_token=false must supply net_policy explicitly (or null).
 	NetPolicy            nullable.Nullable[SecurityProfileNetPolicy] `json:"net_policy,omitempty"`
@@ -3483,6 +3682,15 @@ type SecurityProfileIpv6Destination struct {
 	Ipv6 string `json:"ipv6"`
 }
 
+// SecurityProfileLocalHands defines model for SecurityProfileLocalHands.
+type SecurityProfileLocalHands struct {
+	// Browser When true, sessions may control the user's browser through Local Hands. The browser acts on each site where the user is signed in.
+	Browser *bool `json:"browser,omitempty"`
+
+	// Computer When true, sessions may control the desktop of the user's machine through Local Hands.
+	Computer *bool `json:"computer,omitempty"`
+}
+
 // SecurityProfileMcpConfig defines model for SecurityProfileMcpConfig.
 type SecurityProfileMcpConfig struct {
 	// Servers MCP servers sessions governed by this profile may use, keyed by slug: a marketplace slug (the slug field of the mcp-servers resource, e.g. 'github', 'notion') or an installation's slug. When a custom installation shares a slug with a marketplace server, the custom installation wins.
@@ -3510,6 +3718,9 @@ type SecurityProfileResponse struct {
 	// EnforcementLevel recommended profiles can be overridden by descendant bindings; mandatory profiles are a floor that descendant policies only narrow.
 	EnforcementLevel SecurityProfileResponseEnforcementLevel `json:"enforcement_level"`
 	GitAccessLevel   SecurityProfileResponseGitAccessLevel   `json:"git_access_level"`
+
+	// LocalHands Local Hands for sessions under this profile. null = Local Hands is off. An object = sessions may run commands and read and write files on a user's machine, plus the tools set to true in the object. Local Hands can reach network destinations that this profile does not allow.
+	LocalHands nullable.Nullable[SecurityProfileLocalHands] `json:"local_hands"`
 
 	// McpConfig null = this profile has no MCP opinion.
 	McpConfig nullable.Nullable[SecurityProfileMcpConfig] `json:"mcp_config,omitempty"`
@@ -3615,13 +3826,15 @@ type SecurityProfileTeamsChannelAccess struct {
 type SecurityProfileTeamsChannelAccessMode string
 
 // SecurityProfileUpdateRequest PATCH semantics: omitted fields are left unchanged; explicit null
-// clears the nullable fields (net_policy, mcp_config, slack_channel_access,
+// clears the nullable fields (net_policy, mcp_config, local_hands (null
+// turns Local Hands off), slack_channel_access,
 // slack_dm_scope, teams_channel_access, teams_dm_scope,
 // teams_group_chat_scope) and is rejected for the others.
 type SecurityProfileUpdateRequest struct {
 	DevinMcpReadOnly     nullable.Nullable[bool]                                            `json:"devin_mcp_read_only,omitempty"`
 	EnforcementLevel     nullable.Nullable[SecurityProfileUpdateRequestEnforcementLevel]    `json:"enforcement_level,omitempty"`
 	GitAccessLevel       nullable.Nullable[SecurityProfileUpdateRequestGitAccessLevel]      `json:"git_access_level,omitempty"`
+	LocalHands           nullable.Nullable[SecurityProfileLocalHands]                       `json:"local_hands,omitempty"`
 	McpConfig            nullable.Nullable[SecurityProfileMcpConfig]                        `json:"mcp_config,omitempty"`
 	Name                 nullable.Nullable[string]                                          `json:"name,omitempty"`
 	NetPolicy            nullable.Nullable[SecurityProfileNetPolicy]                        `json:"net_policy,omitempty"`
@@ -3674,13 +3887,20 @@ type ServiceUserUpdateRequest struct {
 	// Preferences Switches to change; fields left out keep their value. A service user's preferences apply across the whole enterprise.
 	Preferences nullable.Nullable[ServiceUserPreferences] `json:"preferences,omitempty"`
 
-	// RoleID Role to assign the service user at this scope.
+	// RoleID Single role to assign instead of role_ids.
 	RoleID nullable.Nullable[string] `json:"role_id,omitempty"`
+
+	// RoleIds Roles to assign instead of role_id.
+	RoleIds nullable.Nullable[[]string] `json:"role_ids,omitempty"`
 }
 
 // ServiceUserUpdateRoleRequest defines model for ServiceUserUpdateRoleRequest.
 type ServiceUserUpdateRoleRequest struct {
-	RoleID string `json:"role_id"`
+	// RoleID Single role to assign instead of role_ids.
+	RoleID nullable.Nullable[string] `json:"role_id,omitempty"`
+
+	// RoleIds Roles to assign instead of role_id.
+	RoleIds nullable.Nullable[[]string] `json:"role_ids,omitempty"`
 }
 
 // SkillReference One exact skill: the plugin that ships it plus the skill's name.
@@ -3761,6 +3981,18 @@ type UserUpdateRoleRequest struct {
 	RoleID string `json:"role_id"`
 }
 
+// WebhookIPAccessListResponse defines model for WebhookIpAccessListResponse.
+type WebhookIPAccessListResponse struct {
+	// IPRanges Extra CIDR ranges allowed only for incoming automation webhook calls, additive to the account IP access list. Webhook enforcement applies only while the account IP access list is non-empty, so these ranges have no effect on their own.
+	IPRanges []string `json:"ip_ranges"`
+}
+
+// WebhookIPAccessListUpdateRequest defines model for WebhookIpAccessListUpdateRequest.
+type WebhookIPAccessListUpdateRequest struct {
+	// IPRanges Replacement webhook CIDR ranges; omit to leave unchanged, pass an empty list or null to clear.
+	IPRanges nullable.Nullable[[]string] `json:"ip_ranges,omitempty"`
+}
+
 // HandleGetDevinAcuLimitsV3EnterpriseConsumptionAcuLimitsDevinGetParams defines parameters for HandleGetDevinAcuLimitsV3EnterpriseConsumptionAcuLimitsDevinGet.
 type HandleGetDevinAcuLimitsV3EnterpriseConsumptionAcuLimitsDevinGetParams struct {
 	After *string `form:"after,omitempty" json:"after,omitempty"`
@@ -3830,6 +4062,9 @@ type HandleListEnterpriseUsersV3EnterpriseMembersUsersGetParams struct {
 
 	// Email Filter by exact email address
 	Email *string `form:"email,omitempty" json:"email,omitempty"`
+
+	// IdpSubject Filter by the user's subject identifier at the identity provider (SAML NameID or OIDC `sub`) on any of the account's SSO connections. Use it to resolve a user by their SSO identity instead of their email address, which can differ from the email on their Devin profile.
+	IdpSubject *string `form:"idp_subject,omitempty" json:"idp_subject,omitempty"`
 }
 
 // HandleGetOrganizationsV3EnterpriseOrganizationsGetParams defines parameters for HandleGetOrganizationsV3EnterpriseOrganizationsGet.
@@ -4173,6 +4408,9 @@ type TriggerOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsPostJSONRequestBody =
 
 // PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPostJSONRequestBody defines body for PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPost for application/json ContentType.
 type PinOrgBuildV3OrganizationsOrgIDSnapshotSetupBuildsBuildIDPinPostJSONRequestBody = PinBuildBody
+
+// HandleUpdateWebhookIPAccessListV3Beta1EnterpriseIPAccessListWebhooksPutJSONRequestBody defines body for HandleUpdateWebhookIPAccessListV3Beta1EnterpriseIPAccessListWebhooksPut for application/json ContentType.
+type HandleUpdateWebhookIPAccessListV3Beta1EnterpriseIPAccessListWebhooksPutJSONRequestBody = WebhookIPAccessListUpdateRequest
 
 // HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatchJSONRequestBody defines body for HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatch for application/json ContentType.
 type HandleUpdateSecurityProfileSettingsV3Beta1EnterpriseSecurityProfileSettingsPatchJSONRequestBody = EnterpriseSecurityProfileSettingsUpdateRequest

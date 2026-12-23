@@ -23,6 +23,8 @@ type oncallSchemasDataSourceModel struct {
 	DefaultRunbook           types.String         `tfsdk:"default_runbook"`
 	AvailableDevinModes      types.List           `tfsdk:"available_devin_modes"`
 	DefaultDevinMode         types.String         `tfsdk:"default_devin_mode"`
+	AvailablePreviewModes    types.List           `tfsdk:"available_preview_devin_modes"`
+	DefaultFallbackDevinMode types.String         `tfsdk:"default_fallback_devin_mode"`
 	DefaultNetPolicy         jsontypes.Normalized `tfsdk:"default_net_policy"`
 	SecurityProfile          jsontypes.Normalized `tfsdk:"security_profile"`
 	PagerdutyConnectionID    types.String         `tfsdk:"pagerduty_connection_id"`
@@ -32,7 +34,9 @@ type oncallSchemasDataSourceModel struct {
 	JiraConnected            types.Bool           `tfsdk:"jira_connected"`
 	PylonConnected           types.Bool           `tfsdk:"pylon_connected"`
 	IncidentIoConnected      types.Bool           `tfsdk:"incident_io_connected"`
+	SentryConnected          types.Bool           `tfsdk:"sentry_connected"`
 	WebhookRespondersEnabled types.Bool           `tfsdk:"webhook_responders_enabled"`
+	GitRespondersEnabled     types.Bool           `tfsdk:"git_responders_enabled"`
 }
 
 func NewOncallSchemasDataSource() datasource.DataSource {
@@ -62,8 +66,9 @@ func (d *oncallSchemasDataSource) Schema(_ context.Context, _ datasource.SchemaR
 				Description: "Organization ID.",
 				Required:    true,
 			},
-			"sources": computedJSON("JSON-encoded map of source (slack, teams, pagerduty, webhook) -> event type -> " +
-				"schema ({event_type, name, category, fields}); use jsondecode(...). Only available sources are listed."),
+			"sources": computedJSON("JSON-encoded map of source -> event type -> schema " +
+				"({event_type, name, category, fields}); use jsondecode(...). Only available sources are listed, " +
+				"including 'schedule' if the organization can create scheduled responders."),
 			"default_runbook": computedString("Runbook applied when a responder's runbook is blank."),
 			"available_devin_modes": schema.ListAttribute{
 				ElementType: types.StringType,
@@ -72,6 +77,14 @@ func (d *oncallSchemasDataSource) Schema(_ context.Context, _ datasource.SchemaR
 			},
 			"default_devin_mode": computedString("Mode applied when session_settings.devin_mode is omitted; null " +
 				"when sessions inherit the organization default."),
+			"available_preview_devin_modes": schema.ListAttribute{
+				ElementType: types.StringType,
+				Description: "Research previews session_settings.devin_mode accepts on responders; each needs " +
+					"session_settings.fallback_devin_mode.",
+				Computed: true,
+			},
+			"default_fallback_devin_mode": computedString("Stable mode to use as session_settings.fallback_devin_mode " +
+				"with a research preview; null when none is available."),
 			"default_net_policy": computedJSON("JSON-encoded network policy applied when session_settings.net_policy " +
 				"is omitted; null when the governing security profile sets one."),
 			"security_profile": computedJSON("JSON-encoded security profile governing responder sessions; null when none applies."),
@@ -83,7 +96,9 @@ func (d *oncallSchemasDataSource) Schema(_ context.Context, _ datasource.SchemaR
 			"jira_connected":             computedBool("Whether Jira responders are available: the organization has a Jira connection and the feature is enabled."),
 			"pylon_connected":            computedBool("Whether Pylon responders are available: the organization has a Pylon connection with automation triggers turned on and the feature is enabled."),
 			"incident_io_connected":      computedBool("Whether incident.io responders are available: the organization has an incident.io connection and the feature is enabled."),
+			"sentry_connected":           computedBool("Whether Sentry responders are available: the account has a Sentry connection and the feature is enabled."),
 			"webhook_responders_enabled": computedBool("Whether webhook responders are available."),
+			"git_responders_enabled":     computedBool("Whether GitHub, GitLab and Azure DevOps responders are available."),
 		},
 	}
 }
@@ -121,6 +136,19 @@ func (d *oncallSchemasDataSource) Read(ctx context.Context, req datasource.ReadR
 	if result.DefaultDevinMode.IsSpecified() && !result.DefaultDevinMode.IsNull() {
 		state.DefaultDevinMode = types.StringValue(string(result.DefaultDevinMode.MustGet()))
 	}
+	previews := make([]string, 0)
+	if result.AvailablePreviewDevinModes != nil {
+		for _, mode := range *result.AvailablePreviewDevinModes {
+			previews = append(previews, string(mode))
+		}
+	}
+	previewList, diags := types.ListValueFrom(ctx, types.StringType, previews)
+	resp.Diagnostics.Append(diags...)
+	state.AvailablePreviewModes = previewList
+	state.DefaultFallbackDevinMode = types.StringNull()
+	if result.DefaultFallbackDevinMode.IsSpecified() && !result.DefaultFallbackDevinMode.IsNull() {
+		state.DefaultFallbackDevinMode = types.StringValue(string(result.DefaultFallbackDevinMode.MustGet()))
+	}
 	state.DefaultNetPolicy = jsontypes.NewNormalizedNull()
 	if result.DefaultNetPolicy.IsSpecified() && !result.DefaultNetPolicy.IsNull() {
 		state.DefaultNetPolicy = jsonValue(result.DefaultNetPolicy.MustGet())
@@ -136,7 +164,9 @@ func (d *oncallSchemasDataSource) Read(ctx context.Context, req datasource.ReadR
 	state.JiraConnected = types.BoolValue(result.JiraConnected != nil && *result.JiraConnected)
 	state.PylonConnected = types.BoolValue(result.PylonConnected != nil && *result.PylonConnected)
 	state.IncidentIoConnected = types.BoolValue(result.IncidentIoConnected != nil && *result.IncidentIoConnected)
+	state.SentryConnected = types.BoolValue(result.SentryConnected != nil && *result.SentryConnected)
 	state.WebhookRespondersEnabled = types.BoolValue(result.WebhookRespondersEnabled != nil && *result.WebhookRespondersEnabled)
+	state.GitRespondersEnabled = types.BoolValue(result.GitRespondersEnabled != nil && *result.GitRespondersEnabled)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
